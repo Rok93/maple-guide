@@ -1,0 +1,23 @@
+{
+  "character": [
+    {
+      "title": "스펙·배율 확인",
+      "desc": "환산주스텟 · 보스를 잡을 수 있는지 볼 때",
+      "url": "https://maplescouter.com/ko/result?name={name}&preset=00000"
+    },
+    {
+      "title": "보스용 하이퍼스탯 최적화",
+      "desc": "환산주스텟 · 보스 가기 전에",
+      "url": "https://maplescouter.com/ko/optimizer?name={name}&preset=00000"
+    },
+    {
+      "title": "사냥용 세팅 최적화",
+      "desc": "환산주스텟 · 사냥 프리셋 맞출 때",
+      "url": "https://maplescouter.com/ko/hunt/optimizer?name={name}&preset=00000"
+    }
+  ],
+  "general": [
+    { "title": "츄츄지지", "desc": "캐릭터 정보 검색", "url": "https://chuchu.gg" },
+    { "title": "메이플로드", "desc": "메이플 링크 길잡이", "url": "https://mapleroad.kr" }
+  ]
+}

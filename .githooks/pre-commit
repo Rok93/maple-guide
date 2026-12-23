@@ -1,0 +1,6 @@
+#!/bin/bash
+# 커밋 전에 빌드 최신 여부와 개인정보 검사를 강제한다.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+python3 scripts/build.py --check
+bash scripts/pii_check.sh

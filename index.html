@@ -6,79 +6,178 @@
 <meta name="robots" content="noindex">
 <title>메이플 챌린저스 육성 공략집</title>
 <style>
+  /* 메이플스토리 서체: 넥슨이 무료 배포하는 글꼴 (눈누 CDN) */
+  @font-face {
+    font-family: "Maplestory"; font-weight: 300; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFLight.woff") format("woff");
+  }
+  @font-face {
+    font-family: "Maplestory"; font-weight: 700; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff") format("woff");
+  }
+
   :root {
-    --bg: #faf8f4; --card: #ffffff; --text: #23201c; --muted: #6f685f;
-    --line: #e6e0d6; --accent: #c2571a; --accent-soft: #fbeee4;
+    --sky-top: #6ec1f5; --sky-mid: #bfe6fb; --sky-low: #fff3d2;
+    --cloud: rgba(255, 255, 255, 0.85);
+    --grass: #6cc04a; --grass-dark: #3f8f2c; --soil: #8a5a2b;
+    --panel: #fffaf0; --panel-alt: #fff1d6; --panel-head: #ffe3a6;
+    --ink: #3b2a1a; --muted: #7a6650; --frame: #6b4423; --frame-soft: #d9b98a;
+    --bar-top: #ffb93a; --bar-low: #f07f09; --bar-edge: #a85300;
+    --leaf: #e8501e; --gold: #ffd84a; --link: #c24a00;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #17161a; --card: #201f24; --text: #ece9e4; --muted: #a09a92;
-      --line: #33313a; --accent: #f0935a; --accent-soft: #33261f;
+      --sky-top: #101736; --sky-mid: #27224f; --sky-low: #4a2f4f;
+      --cloud: rgba(255, 255, 255, 0.07);
+      --grass: #2f6a2a; --grass-dark: #1d4a1c; --soil: #4a321c;
+      --panel: #2b241d; --panel-alt: #342b22; --panel-head: #47371f;
+      --ink: #f6ead7; --muted: #c2ad8f; --frame: #c79a5a; --frame-soft: #5d4a33;
+      --bar-top: #f4a52c; --bar-low: #cf6a08; --bar-edge: #7c3d00;
+      --leaf: #ff7a3d; --gold: #ffd84a; --link: #ffb066;
     }
   }
+
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-    line-height: 1.65; word-break: keep-all;
+    margin: 0; color: var(--ink);
+    font-family: "Maplestory", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-weight: 300; line-height: 1.7; word-break: keep-all;
+    background:
+      radial-gradient(60px 22px at 12% 90px, var(--cloud) 98%, transparent),
+      radial-gradient(44px 18px at 17% 78px, var(--cloud) 98%, transparent),
+      radial-gradient(70px 24px at 78% 150px, var(--cloud) 98%, transparent),
+      radial-gradient(48px 18px at 84% 138px, var(--cloud) 98%, transparent),
+      radial-gradient(52px 18px at 45% 330px, var(--cloud) 98%, transparent),
+      linear-gradient(var(--sky-top), var(--sky-mid) 420px, var(--sky-low) 900px);
+    background-color: var(--sky-low);
+    background-repeat: no-repeat;
+    min-height: 100vh;
   }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 18px 80px; }
-  header h1 { font-size: 1.7rem; margin: 0 0 6px; }
-  header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
+  b, strong, h1, h2, h3, th { font-weight: 700; }
+  main { max-width: 780px; margin: 0 auto; padding: 28px 16px 40px; }
+
+  /* 머리말 */
+  header { text-align: center; padding: 14px 0 6px; }
+  .leaf { width: 64px; height: 64px; filter: drop-shadow(0 3px 0 rgba(60, 30, 0, 0.35)); }
+  h1 {
+    margin: 6px 0 10px; font-size: clamp(1.6rem, 6vw, 2.3rem); color: #fff; letter-spacing: 0.01em;
+    text-shadow:
+      -2px -2px 0 var(--bar-edge), 2px -2px 0 var(--bar-edge), -2px 2px 0 var(--bar-edge), 2px 2px 0 var(--bar-edge),
+      0 -2px 0 var(--bar-edge), 0 2px 0 var(--bar-edge), -2px 0 0 var(--bar-edge), 2px 0 0 var(--bar-edge),
+      0 5px 0 rgba(60, 30, 0, 0.35);
+  }
+  .sub {
+    display: inline-block; margin: 0; padding: 8px 16px; font-size: 0.9rem; color: var(--ink);
+    background: var(--panel); border: 2px solid var(--frame); border-radius: 14px;
+  }
+  .sub b { color: var(--leaf); }
+
+  /* 메뉴 버튼 */
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 6px; }
   nav a {
-    font-size: 0.88rem; padding: 5px 12px; border: 1px solid var(--line);
-    border-radius: 999px; color: var(--text); text-decoration: none; background: var(--card);
+    font-weight: 700; font-size: 0.92rem; color: #fff; text-decoration: none; padding: 7px 14px;
+    background: linear-gradient(var(--bar-top), var(--bar-low));
+    border: 2px solid var(--bar-edge); border-radius: 10px;
+    box-shadow: 0 3px 0 var(--bar-edge), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    text-shadow: 0 1px 0 var(--bar-edge);
   }
+  nav a:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+
+  /* 창 모양 패널 */
   section {
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 20px 20px 16px; margin-top: 18px;
+    margin-top: 22px; background: var(--panel); border: 3px solid var(--frame); border-radius: 16px;
+    box-shadow: 0 6px 0 rgba(60, 30, 0, 0.28); overflow: hidden; scroll-margin-top: 12px;
   }
-  h2 { font-size: 1.15rem; margin: 0 0 12px; }
-  h3 { font-size: 1rem; margin: 18px 0 6px; }
-  a { color: var(--accent); }
-  ul, ol { padding-left: 1.25em; margin: 8px 0; }
-  li { margin: 4px 0; }
-  .steps { list-style: none; padding: 0; counter-reset: step; }
+  h2 {
+    margin: 0; padding: 9px 16px; font-size: 1.1rem; color: #fff; display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(var(--bar-top), var(--bar-low)); border-bottom: 3px solid var(--frame);
+    text-shadow: 0 2px 0 var(--bar-edge); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  }
+  h2::before {
+    content: ""; width: 18px; height: 18px; flex: none; background: var(--gold);
+    border: 2px solid var(--bar-edge); border-radius: 50%; box-shadow: inset -2px -2px 0 rgba(168, 83, 0, 0.35);
+  }
+  .body { padding: 14px 18px 16px; }
+  .body > :first-child { margin-top: 0; }
+  .body > :last-child { margin-bottom: 0; }
+  h3 { font-size: 1rem; margin: 20px 0 8px; color: var(--leaf); }
+  p { margin: 10px 0; }
+  a { color: var(--link); }
+  ul, ol { padding-left: 1.3em; margin: 8px 0; }
+  li { margin: 5px 0; }
+  li::marker { color: var(--leaf); }
+  .note {
+    color: var(--muted); font-size: 0.9rem; background: var(--panel-alt);
+    border: 2px dashed var(--frame-soft); border-radius: 10px; padding: 7px 12px;
+  }
+
+  /* 육성 순서: 레벨 배지 */
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
   .steps > li {
-    counter-increment: step; position: relative; padding: 10px 0 10px 44px;
-    border-top: 1px solid var(--line); margin: 0;
+    counter-increment: step; position: relative; margin: 0; padding: 12px 0 12px 62px;
+    border-top: 2px dashed var(--frame-soft); min-height: 62px;
   }
   .steps > li:first-child { border-top: 0; }
   .steps > li::before {
-    content: counter(step); position: absolute; left: 0; top: 11px;
-    width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft);
-    color: var(--accent); font-weight: 700; display: grid; place-items: center; font-size: 0.9rem;
+    content: "Lv." counter(step); position: absolute; left: 0; top: 13px; width: 48px; height: 34px;
+    display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; color: var(--bar-edge);
+    background: linear-gradient(#fff3a8, var(--gold)); border: 2px solid var(--bar-edge); border-radius: 9px;
+    box-shadow: 0 3px 0 var(--bar-edge);
   }
-  .steps strong { display: block; }
+  .steps strong { display: block; font-size: 1.02rem; }
   .steps span { color: var(--muted); font-size: 0.94rem; }
+
+  /* 캐릭터 선택과 링크 카드 */
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pick label { font-weight: 700; }
   select {
-    font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--bg); color: var(--text); width: 100%; max-width: 320px;
+    font: inherit; font-weight: 700; color: var(--ink); padding: 8px 12px; min-width: 220px;
+    background: var(--panel-alt); border: 2px solid var(--frame); border-radius: 10px;
+    box-shadow: 0 3px 0 var(--frame-soft);
   }
-  .links { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+  .links { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+  .links.two { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .links li { margin: 0; }
   .links a {
-    display: block; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px;
-    text-decoration: none; color: var(--text); background: var(--bg);
+    display: block; padding: 10px 14px; text-decoration: none; color: var(--ink);
+    background: var(--panel-alt); border: 2px solid var(--frame-soft); border-left: 8px solid var(--bar-low);
+    border-radius: 10px; transition: transform 0.08s;
   }
-  .links a b { color: var(--accent); }
-  .links a small { display: block; color: var(--muted); }
-  .table-wrap { overflow-x: auto; }
+  .links a:hover { transform: translateY(-2px); border-color: var(--frame); border-left-color: var(--leaf); }
+  .links b { display: block; color: var(--link); }
+  .links small { color: var(--muted); font-size: 0.86rem; }
+
+  /* 표 */
+  .table-wrap { overflow-x: auto; border: 2px solid var(--frame-soft); border-radius: 10px; margin: 10px 0; }
   table { border-collapse: collapse; width: 100%; font-size: 0.94rem; }
-  th, td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; border-top: 0; white-space: nowrap; }
-  td:first-child { white-space: nowrap; font-weight: 600; }
-  .note { color: var(--muted); font-size: 0.9rem; }
-  dl { margin: 0; }
-  dt { font-weight: 700; margin-top: 10px; }
-  dd { margin: 0; color: var(--muted); }
+  th, td { text-align: left; padding: 8px 12px; vertical-align: top; }
+  th { background: var(--panel-head); white-space: nowrap; }
+  tr:nth-child(odd) td { background: var(--panel-alt); }
+  td:first-child { white-space: nowrap; font-weight: 700; }
+
+  /* 바닥 잔디 */
+  footer { margin-top: 30px; text-align: center; color: #fff; font-size: 0.85rem; }
+  .ground {
+    padding: 26px 16px 22px; border-top: 6px solid var(--grass-dark);
+    background:
+      radial-gradient(14px 10px at 14px 0, var(--grass-dark) 98%, transparent) 0 0 / 28px 12px repeat-x,
+      linear-gradient(var(--grass) 0 22px, var(--soil) 22px);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  }
 </style>
 </head>
 <body>
 <main>
   <header>
+    <svg class="leaf" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 4 L59 27 L79 16 L73 39 L96 44 L77 58 L86 81 L61 73 L53 80 L53 96 L47 96 L47 80 L39 73 L14 81 L23 58 L4 44 L27 39 L21 16 L41 27 Z"
+            fill="var(--leaf)" stroke="var(--bar-edge)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M50 22 L50 78 M50 52 L30 38 M50 52 L70 38 M50 64 L30 62 M50 64 L70 62"
+            fill="none" stroke="var(--bar-edge)" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+    </svg>
     <h1>메이플 챌린저스 육성 공략집</h1>
-    <p>2026-12-23 기준 · 고수 지인에게 들은 조언을 뉴비 눈높이로 정리한 메모입니다. 패치에 따라 달라질 수 있습니다.</p>
+    <p class="sub"><b>2026-12-23 기준</b> · 고수 지인에게 들은 조언을 뉴비 눈높이로 정리한 메모입니다. 패치에 따라 달라질 수 있습니다.</p>
   </header>
 
   <nav>
@@ -93,127 +192,151 @@
 
   <section id="sites">
     <h2>내 캐릭터 조회</h2>
-    <label for="name" class="note">캐릭터를 고르면 아래 링크가 바뀝니다.</label><br>
-    <select id="name"></select>
-    <ul class="links" id="links"></ul>
-    <h3>같이 보는 사이트</h3>
-    <ul>
-      <li><a href="https://chuchu.gg" target="_blank" rel="noopener">츄츄지지</a>: 캐릭터 정보 검색</li>
-      <li><a href="https://mapleroad.kr" target="_blank" rel="noopener">메이플로드</a>: 메이플 링크 길잡이</li>
-    </ul>
+    <div class="body">
+      <div class="pick">
+        <label for="name">캐릭터</label>
+        <select id="name"></select>
+      </div>
+      <ul class="links" id="links"></ul>
+      <h3>같이 보는 사이트</h3>
+      <ul class="links two">
+        <li><a href="https://chuchu.gg" target="_blank" rel="noopener"><b>츄츄지지</b><small>캐릭터 정보 검색</small></a></li>
+        <li><a href="https://mapleroad.kr" target="_blank" rel="noopener"><b>메이플로드</b><small>메이플 링크 길잡이</small></a></li>
+      </ul>
+    </div>
   </section>
 
   <section id="steps">
     <h2>육성 순서</h2>
-    <ol class="steps">
-      <li><strong>챌린저스 패스 1단계 구매</strong>
-        <span>"인권"이라 불릴 만큼 사실상 필수입니다. 경험치를 더 줘서 레벨업이 빨라집니다.</span></li>
-      <li><strong>270레벨 찍기</strong>
-        <span>30% 추가 경험치와 블루베리 농장을 씁니다. 264레벨 42%에서 블루베리 농장 4개 정도면 270입니다. 260부터는 경험치 쿠폰만으로는 잘 안 오릅니다.</span></li>
-      <li><strong>하이퍼스탯 정리</strong>
-        <span>크리티컬 확률 100%가 기본입니다. 사냥용과 보스용 프리셋을 따로 만들고, 보스 가기 전에 보스용으로 바꿉니다. 위 "하이퍼스탯 최적화" 링크에서 최적화를 누르고 찍으라는 대로 찍으면 됩니다.</span></li>
-      <li><strong>보스 가기 전에 배율 확인</strong>
-        <span>환산주스텟 사이트의 "배율"을 봅니다. 100%가 최소 컷이고, 150%면 이지 루시드와 노말 진힐라는 딜이 충분합니다.</span></li>
-      <li><strong>주간 보스 12마리 채우기</strong>
-        <span>아이템 버닝 단계도 보스를 잡으면서 올립니다. 처음 가는 보스는 연습모드로 먼저 해봅니다.</span></li>
-      <li><strong>길드 가입하고 노블 스킬 받기</strong>
-        <span>12월 24일(목)부터 적용되고, 이번에 패시브로 바뀌어 따로 누를 필요가 없습니다. 노말 진힐라는 노블이 들어온 뒤에 가는 것을 권합니다.</span></li>
-      <li><strong>해방 퀘스트 진행</strong>
-        <span>스우, 데미안, 듄켈, 더스크, 진힐라를 잡아 포인트를 쌓습니다. 제네시스 패스를 사면 포인트가 3배라 훨씬 빨리 끝납니다.</span></li>
-      <li><strong>최종 장비 맞추기</strong>
-        <span>방어구는 도전자 세트, 무기는 해방무기입니다.</span></li>
-      <li><strong>자석펫 챙기기</strong>
-        <span>재획 사냥에는 필수급입니다. 지금은 30일짜리를 줍니다.</span></li>
-    </ol>
+    <div class="body">
+<ol class="steps">
+<li><strong>챌린저스 패스 1단계 구매</strong><span>"인권"이라 불릴 만큼 사실상 필수입니다. 경험치를 더 줘서 레벨업이 빨라집니다.</span></li>
+<li><strong>270레벨 찍기</strong><span>30% 추가 경험치와 블루베리 농장을 씁니다. 264레벨 42%에서 블루베리 농장 4개 정도면 270입니다. 260부터는 경험치 쿠폰만으로는 잘 안 오릅니다.</span></li>
+<li><strong>하이퍼스탯 정리</strong><span>크리티컬 확률 100%가 기본입니다. 사냥용과 보스용 프리셋을 따로 만들고, 보스 가기 전에 보스용으로 바꿉니다. 위 "보스용 하이퍼스탯 최적화" 링크에서 최적화를 누르고 찍으라는 대로 찍으면 됩니다.</span></li>
+<li><strong>보스 가기 전에 배율 확인</strong><span>환산주스텟 사이트의 "배율"을 봅니다. 100%가 최소 컷이고, 150%면 이지 루시드와 노말 진힐라는 딜이 충분합니다.</span></li>
+<li><strong>주간 보스 12마리 채우기</strong><span>아이템 버닝 단계도 보스를 잡으면서 올립니다. 처음 가는 보스는 연습모드로 먼저 해봅니다.</span></li>
+<li><strong>길드 가입하고 노블 스킬 받기</strong><span>12월 24일(목)부터 적용되고, 이번에 패시브로 바뀌어 따로 누를 필요가 없습니다. 노말 진힐라는 노블이 들어온 뒤에 가는 것을 권합니다.</span></li>
+<li><strong>해방 퀘스트 진행</strong><span>스우, 데미안, 듄켈, 더스크, 진힐라를 잡아 포인트를 쌓습니다. 제네시스 패스를 사면 포인트가 3배라 훨씬 빨리 끝납니다.</span></li>
+<li><strong>최종 장비 맞추기</strong><span>방어구는 도전자 세트, 무기는 해방무기입니다.</span></li>
+<li><strong>자석펫 챙기기</strong><span>재획 사냥에는 필수급입니다. 지금은 30일짜리를 줍니다.</span></li>
+</ol>
+    </div>
   </section>
 
   <section id="weekly">
     <h2>주간 보스</h2>
-    <ul>
-      <li>일주일에 <b>12마리</b>까지만 잡을 수 있습니다.</li>
-      <li><b>매주 목요일</b>에 초기화됩니다.</li>
-      <li>노말 스우 이하 보스는 딜로 밀어붙일 수 있어서 패턴을 몰라도 됩니다.</li>
-      <li>그 위 보스(이지 루시드 등)는 공략을 보고 가는 편이 낫습니다. 공략 없이 가면 체력 두 줄 정도에서 막힙니다.</li>
-      <li>배율 150% 기준으로 하드 스우, 데미안까지 가능하다고 합니다.</li>
-    </ul>
+    <div class="body">
+<ul>
+<li>일주일에 <b>12마리</b>까지만 잡을 수 있습니다.</li>
+<li><b>매주 목요일</b>에 초기화됩니다.</li>
+<li>노말 스우 이하 보스는 딜로 밀어붙일 수 있어서 패턴을 몰라도 됩니다.</li>
+<li>그 위 보스(이지 루시드 등)는 공략을 보고 가는 편이 낫습니다. 공략 없이 가면 체력 두 줄 정도에서 막힙니다.</li>
+<li>배율 150% 기준으로 하드 스우, 데미안까지 가능하다고 합니다.</li>
+</ul>
+    </div>
   </section>
 
   <section id="liberation">
     <h2>해방</h2>
-    <ul>
-      <li>해방 퀘스트를 끝내면 무기가 훨씬 강해집니다. 도전자 무기보다 좋습니다.</li>
-      <li>해방무기는 해방을 다 끝낸 뒤에 끼는 것입니다. 중간에 팔았어도 다시 줍니다.</li>
-      <li>포인트는 "검밑솔" 보스(스우, 데미안, 듄켈, 더스크, 진힐라)를 잡아야 쌓입니다.</li>
-      <li>검은마법사는 이제 필수가 아닙니다. 잡으면 포인트를 많이 줘서 더 빨리 끝날 뿐입니다.</li>
-      <li>도전자 장비는 나중에 사라집니다. 본 서버로 넘어간 뒤에도 한동안은 쓸 수 있고, 보통은 넘어가기 전에 해방을 끝냅니다.</li>
-    </ul>
-    <h3>패스 두 가지는 서로 다릅니다</h3>
-    <div class="table-wrap">
-      <table>
-        <tr><th>패스</th><th>효과</th></tr>
-        <tr><td>챌린저스 패스 1단계</td><td>경험치 추가. 레벨업용이고 필수급</td></tr>
-        <tr><td>제네시스 패스</td><td>해방 포인트 3배, 진힐라·루시드·윌·데미안·스우 등을 잡을 때 버프. 빨리 세지고 싶을 때</td></tr>
-      </table>
+    <div class="body">
+<ul>
+<li>해방 퀘스트를 끝내면 무기가 훨씬 강해집니다. 도전자 무기보다 좋습니다.</li>
+<li>해방무기는 해방을 다 끝낸 뒤에 끼는 것입니다. 중간에 팔았어도 다시 줍니다.</li>
+<li>포인트는 "검밑솔" 보스(스우, 데미안, 듄켈, 더스크, 진힐라)를 잡아야 쌓입니다.</li>
+<li>검은마법사는 이제 필수가 아닙니다. 잡으면 포인트를 많이 줘서 더 빨리 끝날 뿐입니다.</li>
+<li>도전자 장비는 나중에 사라집니다. 본 서버로 넘어간 뒤에도 한동안은 쓸 수 있고, 보통은 넘어가기 전에 해방을 끝냅니다.</li>
+</ul>
+<h3>패스 두 가지는 서로 다릅니다</h3>
+<div class="table-wrap"><table>
+<tr><th>패스</th><th>효과</th></tr>
+<tr><td>챌린저스 패스 1단계</td><td>경험치 추가. 레벨업용이고 필수급</td></tr>
+<tr><td>제네시스 패스</td><td>해방 포인트 3배, 진힐라·루시드·윌·데미안·스우 등을 잡을 때 버프. 빨리 세지고 싶을 때</td></tr>
+</table></div>
     </div>
   </section>
 
   <section id="jobs">
     <h2>직업 메모</h2>
-    <p class="note">2026년 12월 밸런스 패치 직후에 들은 평가입니다.</p>
-    <div class="table-wrap">
-      <table>
-        <tr><th>직업</th><th>평가</th></tr>
-        <tr><td>히어로</td><td>패치로 순위 상승. 투자 대비 효율이 좋음. 저스펙에서도 무난</td></tr>
-        <tr><td>루미너스</td><td>사냥이 좋고 딜도 상위권. 약하게 느껴지면 숙련도 문제일 가능성이 큼</td></tr>
-        <tr><td>다크나이트</td><td>조작이 쉽고 스킬이 멋있음. 다만 고스펙일 때 좋은 직업</td></tr>
-        <tr><td>아란</td><td>중상위권. 패치로 조작이 쉬워짐. 저스펙에서도 무난</td></tr>
-        <tr><td>카이저</td><td>전사 중 상위권. 저스펙에서도 무난</td></tr>
-        <tr><td>렌</td><td>하위권이지만 가장 편하게 할 수 있음. 부활 스킬 있음</td></tr>
-        <tr><td>듀블·섀도어</td><td>패치로 상위권. 섀도어는 스킬 두 개를 번갈아 눌러야 해서 피로함</td></tr>
-        <tr><td>카데나</td><td>딜은 높지만 어려워서 비추천</td></tr>
-        <tr><td>스커</td><td>딜은 높지만 손목에 무리가 감</td></tr>
-        <tr><td>윈드브레이커</td><td>체급이 낮음</td></tr>
-      </table>
+    <div class="body">
+<p class="note">2026년 12월 밸런스 패치 직후에 들은 평가입니다.</p>
+<div class="table-wrap"><table>
+<tr><th>직업</th><th>평가</th></tr>
+<tr><td>히어로</td><td>패치로 순위 상승. 투자 대비 효율이 좋음. 저스펙에서도 무난</td></tr>
+<tr><td>루미너스</td><td>사냥이 좋고 딜도 상위권. 약하게 느껴지면 숙련도 문제일 가능성이 큼</td></tr>
+<tr><td>다크나이트</td><td>조작이 쉽고 스킬이 멋있음. 다만 고스펙일 때 좋은 직업</td></tr>
+<tr><td>아란</td><td>중상위권. 패치로 조작이 쉬워짐. 저스펙에서도 무난</td></tr>
+<tr><td>카이저</td><td>전사 중 상위권. 저스펙에서도 무난</td></tr>
+<tr><td>렌</td><td>하위권이지만 가장 편하게 할 수 있음. 부활 스킬 있음</td></tr>
+<tr><td>듀블·섀도어</td><td>패치로 상위권. 섀도어는 스킬 두 개를 번갈아 눌러야 해서 피로함</td></tr>
+<tr><td>카데나</td><td>딜은 높지만 어려워서 비추천</td></tr>
+<tr><td>스커</td><td>딜은 높지만 손목에 무리가 감</td></tr>
+<tr><td>윈드브레이커</td><td>체급이 낮음</td></tr>
+</table></div>
+<p>결론: 딜 순위가 크게 중요하지 않다면 하고 싶은 직업을 하는 게 제일 좋습니다.</p>
     </div>
-    <p>결론: 딜 순위가 크게 중요하지 않다면 하고 싶은 직업을 하는 게 제일 좋습니다.</p>
   </section>
 
   <section id="terms">
     <h2>용어</h2>
-    <dl>
-      <dt>인권</dt><dd>없으면 게임이 힘들 정도로 사실상 필수인 것</dd>
-      <dt>배율</dt><dd>환산주스텟 사이트에서 보스 대비 내 스펙을 보여주는 수치. 100%가 최소 컷</dd>
-      <dt>크확</dt><dd>크리티컬 확률. 100%를 맞추는 것이 기본</dd>
-      <dt>연모</dt><dd>연습모드</dd>
-      <dt>검밑솔</dt><dd>검은마법사 아래 단계 보스들. 스우, 데미안, 듄켈, 더스크, 진힐라</dd>
-      <dt>체급</dt><dd>직업 자체의 기본 성능</dd>
-      <dt>리프</dt><dd>챌린저스 서버에서 본 서버로 넘어가는 것. 1·2·3서버와 4서버는 넘어가는 곳이 달라서 같이 하려면 서버를 맞춰야 함</dd>
-    </dl>
+    <div class="body">
+<div class="table-wrap"><table>
+<tr><th>용어</th><th>뜻</th></tr>
+<tr><td>인권</td><td>없으면 게임이 힘들 정도로 사실상 필수인 것</td></tr>
+<tr><td>배율</td><td>환산주스텟 사이트에서 보스 대비 내 스펙을 보여주는 수치. 100%가 최소 컷</td></tr>
+<tr><td>크확</td><td>크리티컬 확률. 100%를 맞추는 것이 기본</td></tr>
+<tr><td>연모</td><td>연습모드</td></tr>
+<tr><td>검밑솔</td><td>검은마법사 아래 단계 보스들. 스우, 데미안, 듄켈, 더스크, 진힐라</td></tr>
+<tr><td>체급</td><td>직업 자체의 기본 성능</td></tr>
+<tr><td>리프</td><td>챌린저스 서버에서 본 서버로 넘어가는 것. 1·2·3서버와 4서버는 넘어가는 곳이 달라서 같이 하려면 서버를 맞춰야 함</td></tr>
+</table></div>
+    </div>
   </section>
 
   <section id="todo">
     <h2>아직 모르는 것</h2>
-    <ul>
-      <li>컨티뉴어스 링 3레벨을 어떻게 쓰는지</li>
-      <li>보스 패턴을 어떻게 공부하는지</li>
-      <li>버닝을 잘못 지정했을 때 캐릭터를 지우고 다시 만들면 재지정이 되는지</li>
-    </ul>
+    <div class="body">
+<ul>
+<li>컨티뉴어스 링 3레벨을 어떻게 쓰는지</li>
+<li>보스 패턴을 어떻게 공부하는지</li>
+<li>버닝을 잘못 지정했을 때 캐릭터를 지우고 다시 만들면 재지정이 되는지</li>
+</ul>
+    </div>
   </section>
 </main>
 
-<script>
-  // label은 화면 표시용, name은 사이트 조회에 쓰는 실제 닉네임
-  const CHARACTERS = [
-    { label: "늙은El(히어로)", name: "늙은El" },
-    { label: "늙은Ei(루미너스)", name: "늙은EI" },
-  ];
+<footer>
+  <div class="ground">메이플 챌린저스 육성 공략집 · 2026-12-23 기준</div>
+</footer>
 
-  // {name} 자리에 선택한 닉네임이 들어간다
+<script>
+  // 아래 두 값은 data/characters.json, data/sites.json 에서 빌드 때 들어온다
+  const CHARACTERS = [
+  {
+    "label": "늙은El(히어로)",
+    "name": "늙은El"
+  },
+  {
+    "label": "늙은Ei(루미너스)",
+    "name": "늙은EI"
+  }
+];
   const SITES = [
-    { title: "스펙·배율 확인", desc: "보스를 잡을 수 있는지 볼 때", url: "https://maplescouter.com/ko/result?name={name}&preset=00000" },
-    { title: "보스용 하이퍼스탯 최적화", desc: "보스 가기 전에", url: "https://maplescouter.com/ko/optimizer?name={name}&preset=00000" },
-    { title: "사냥용 세팅 최적화", desc: "사냥 프리셋 맞출 때", url: "https://maplescouter.com/ko/hunt/optimizer?name={name}&preset=00000" },
-  ];
+  {
+    "title": "스펙·배율 확인",
+    "desc": "환산주스텟 · 보스를 잡을 수 있는지 볼 때",
+    "url": "https://maplescouter.com/ko/result?name={name}&preset=00000"
+  },
+  {
+    "title": "보스용 하이퍼스탯 최적화",
+    "desc": "환산주스텟 · 보스 가기 전에",
+    "url": "https://maplescouter.com/ko/optimizer?name={name}&preset=00000"
+  },
+  {
+    "title": "사냥용 세팅 최적화",
+    "desc": "환산주스텟 · 사냥 프리셋 맞출 때",
+    "url": "https://maplescouter.com/ko/hunt/optimizer?name={name}&preset=00000"
+  }
+];
 
   const buildUrl = (template, name) => template.replace("{name}", encodeURIComponent(name));
 
@@ -236,7 +359,7 @@
       const b = document.createElement("b");
       b.textContent = s.title;
       const small = document.createElement("small");
-      small.textContent = "환산주스텟 · " + s.desc;
+      small.textContent = s.desc;
       a.append(b, small);
       list.appendChild(document.createElement("li")).appendChild(a);
     });

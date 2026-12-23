@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{title}}</title>
+<style>
+  /* 메이플스토리 서체: 넥슨이 무료 배포하는 글꼴 (눈누 CDN) */
+  @font-face {
+    font-family: "Maplestory"; font-weight: 300; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFLight.woff") format("woff");
+  }
+  @font-face {
+    font-family: "Maplestory"; font-weight: 700; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff") format("woff");
+  }
+
+  :root {
+    --sky-top: #6ec1f5; --sky-mid: #bfe6fb; --sky-low: #fff3d2;
+    --cloud: rgba(255, 255, 255, 0.85);
+    --grass: #6cc04a; --grass-dark: #3f8f2c; --soil: #8a5a2b;
+    --panel: #fffaf0; --panel-alt: #fff1d6; --panel-head: #ffe3a6;
+    --ink: #3b2a1a; --muted: #7a6650; --frame: #6b4423; --frame-soft: #d9b98a;
+    --bar-top: #ffb93a; --bar-low: #f07f09; --bar-edge: #a85300;
+    --leaf: #e8501e; --gold: #ffd84a; --link: #c24a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sky-top: #101736; --sky-mid: #27224f; --sky-low: #4a2f4f;
+      --cloud: rgba(255, 255, 255, 0.07);
+      --grass: #2f6a2a; --grass-dark: #1d4a1c; --soil: #4a321c;
+      --panel: #2b241d; --panel-alt: #342b22; --panel-head: #47371f;
+      --ink: #f6ead7; --muted: #c2ad8f; --frame: #c79a5a; --frame-soft: #5d4a33;
+      --bar-top: #f4a52c; --bar-low: #cf6a08; --bar-edge: #7c3d00;
+      --leaf: #ff7a3d; --gold: #ffd84a; --link: #ffb066;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink);
+    font-family: "Maplestory", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-weight: 300; line-height: 1.7; word-break: keep-all;
+    background:
+      radial-gradient(60px 22px at 12% 90px, var(--cloud) 98%, transparent),
+      radial-gradient(44px 18px at 17% 78px, var(--cloud) 98%, transparent),
+      radial-gradient(70px 24px at 78% 150px, var(--cloud) 98%, transparent),
+      radial-gradient(48px 18px at 84% 138px, var(--cloud) 98%, transparent),
+      radial-gradient(52px 18px at 45% 330px, var(--cloud) 98%, transparent),
+      linear-gradient(var(--sky-top), var(--sky-mid) 420px, var(--sky-low) 900px);
+    background-color: var(--sky-low);
+    background-repeat: no-repeat;
+    min-height: 100vh;
+  }
+  b, strong, h1, h2, h3, th { font-weight: 700; }
+  main { max-width: 780px; margin: 0 auto; padding: 28px 16px 40px; }
+
+  /* 머리말 */
+  header { text-align: center; padding: 14px 0 6px; }
+  .leaf { width: 64px; height: 64px; filter: drop-shadow(0 3px 0 rgba(60, 30, 0, 0.35)); }
+  h1 {
+    margin: 6px 0 10px; font-size: clamp(1.6rem, 6vw, 2.3rem); color: #fff; letter-spacing: 0.01em;
+    text-shadow:
+      -2px -2px 0 var(--bar-edge), 2px -2px 0 var(--bar-edge), -2px 2px 0 var(--bar-edge), 2px 2px 0 var(--bar-edge),
+      0 -2px 0 var(--bar-edge), 0 2px 0 var(--bar-edge), -2px 0 0 var(--bar-edge), 2px 0 0 var(--bar-edge),
+      0 5px 0 rgba(60, 30, 0, 0.35);
+  }
+  .sub {
+    display: inline-block; margin: 0; padding: 8px 16px; font-size: 0.9rem; color: var(--ink);
+    background: var(--panel); border: 2px solid var(--frame); border-radius: 14px;
+  }
+  .sub b { color: var(--leaf); }
+
+  /* 메뉴 버튼 */
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 6px; }
+  nav a {
+    font-weight: 700; font-size: 0.92rem; color: #fff; text-decoration: none; padding: 7px 14px;
+    background: linear-gradient(var(--bar-top), var(--bar-low));
+    border: 2px solid var(--bar-edge); border-radius: 10px;
+    box-shadow: 0 3px 0 var(--bar-edge), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    text-shadow: 0 1px 0 var(--bar-edge);
+  }
+  nav a:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+
+  /* 창 모양 패널 */
+  section {
+    margin-top: 22px; background: var(--panel); border: 3px solid var(--frame); border-radius: 16px;
+    box-shadow: 0 6px 0 rgba(60, 30, 0, 0.28); overflow: hidden; scroll-margin-top: 12px;
+  }
+  h2 {
+    margin: 0; padding: 9px 16px; font-size: 1.1rem; color: #fff; display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(var(--bar-top), var(--bar-low)); border-bottom: 3px solid var(--frame);
+    text-shadow: 0 2px 0 var(--bar-edge); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  }
+  h2::before {
+    content: ""; width: 18px; height: 18px; flex: none; background: var(--gold);
+    border: 2px solid var(--bar-edge); border-radius: 50%; box-shadow: inset -2px -2px 0 rgba(168, 83, 0, 0.35);
+  }
+  .body { padding: 14px 18px 16px; }
+  .body > :first-child { margin-top: 0; }
+  .body > :last-child { margin-bottom: 0; }
+  h3 { font-size: 1rem; margin: 20px 0 8px; color: var(--leaf); }
+  p { margin: 10px 0; }
+  a { color: var(--link); }
+  ul, ol { padding-left: 1.3em; margin: 8px 0; }
+  li { margin: 5px 0; }
+  li::marker { color: var(--leaf); }
+  .note {
+    color: var(--muted); font-size: 0.9rem; background: var(--panel-alt);
+    border: 2px dashed var(--frame-soft); border-radius: 10px; padding: 7px 12px;
+  }
+
+  /* 육성 순서: 레벨 배지 */
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps > li {
+    counter-increment: step; position: relative; margin: 0; padding: 12px 0 12px 62px;
+    border-top: 2px dashed var(--frame-soft); min-height: 62px;
+  }
+  .steps > li:first-child { border-top: 0; }
+  .steps > li::before {
+    content: "Lv." counter(step); position: absolute; left: 0; top: 13px; width: 48px; height: 34px;
+    display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; color: var(--bar-edge);
+    background: linear-gradient(#fff3a8, var(--gold)); border: 2px solid var(--bar-edge); border-radius: 9px;
+    box-shadow: 0 3px 0 var(--bar-edge);
+  }
+  .steps strong { display: block; font-size: 1.02rem; }
+  .steps span { color: var(--muted); font-size: 0.94rem; }
+
+  /* 캐릭터 선택과 링크 카드 */
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pick label { font-weight: 700; }
+  select {
+    font: inherit; font-weight: 700; color: var(--ink); padding: 8px 12px; min-width: 220px;
+    background: var(--panel-alt); border: 2px solid var(--frame); border-radius: 10px;
+    box-shadow: 0 3px 0 var(--frame-soft);
+  }
+  .links { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+  .links.two { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .links li { margin: 0; }
+  .links a {
+    display: block; padding: 10px 14px; text-decoration: none; color: var(--ink);
+    background: var(--panel-alt); border: 2px solid var(--frame-soft); border-left: 8px solid var(--bar-low);
+    border-radius: 10px; transition: transform 0.08s;
+  }
+  .links a:hover { transform: translateY(-2px); border-color: var(--frame); border-left-color: var(--leaf); }
+  .links b { display: block; color: var(--link); }
+  .links small { color: var(--muted); font-size: 0.86rem; }
+
+  /* 표 */
+  .table-wrap { overflow-x: auto; border: 2px solid var(--frame-soft); border-radius: 10px; margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.94rem; }
+  th, td { text-align: left; padding: 8px 12px; vertical-align: top; }
+  th { background: var(--panel-head); white-space: nowrap; }
+  tr:nth-child(odd) td { background: var(--panel-alt); }
+  td:first-child { white-space: nowrap; font-weight: 700; }
+
+  /* 바닥 잔디 */
+  footer { margin-top: 30px; text-align: center; color: #fff; font-size: 0.85rem; }
+  .ground {
+    padding: 26px 16px 22px; border-top: 6px solid var(--grass-dark);
+    background:
+      radial-gradient(14px 10px at 14px 0, var(--grass-dark) 98%, transparent) 0 0 / 28px 12px repeat-x,
+      linear-gradient(var(--grass) 0 22px, var(--soil) 22px);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg class="leaf" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 4 L59 27 L79 16 L73 39 L96 44 L77 58 L86 81 L61 73 L53 80 L53 96 L47 96 L47 80 L39 73 L14 81 L23 58 L4 44 L27 39 L21 16 L41 27 Z"
+            fill="var(--leaf)" stroke="var(--bar-edge)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M50 22 L50 78 M50 52 L30 38 M50 52 L70 38 M50 64 L30 62 M50 64 L70 62"
+            fill="none" stroke="var(--bar-edge)" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+    </svg>
+    <h1>{{title}}</h1>
+    <p class="sub"><b>{{updated}} 기준</b> · {{subtitle}}</p>
+  </header>
+
+  <nav>
+    <a href="#sites">내 캐릭터 조회</a>
+{{nav}}
+  </nav>
+
+  <section id="sites">
+    <h2>내 캐릭터 조회</h2>
+    <div class="body">
+      <div class="pick">
+        <label for="name">캐릭터</label>
+        <select id="name"></select>
+      </div>
+      <ul class="links" id="links"></ul>
+      <h3>같이 보는 사이트</h3>
+      <ul class="links two">
+{{general_sites}}
+      </ul>
+    </div>
+  </section>
+
+{{sections}}
+</main>
+
+<footer>
+  <div class="ground">{{title}} · {{updated}} 기준</div>
+</footer>
+
+<script>
+  // 아래 두 값은 data/characters.json, data/sites.json 에서 빌드 때 들어온다
+  const CHARACTERS = {{characters_json}};
+  const SITES = {{character_sites_json}};
+
+  const buildUrl = (template, name) => template.replace("{name}", encodeURIComponent(name));
+
+  const select = document.getElementById("name");
+  const list = document.getElementById("links");
+  const STORAGE_KEY = "maple-guide-name";
+
+  CHARACTERS.forEach((c) => select.add(new Option(c.label, c.name)));
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (CHARACTERS.some((c) => c.name === saved)) select.value = saved;
+
+  function render() {
+    list.innerHTML = "";
+    SITES.forEach((s) => {
+      const a = document.createElement("a");
+      a.href = buildUrl(s.url, select.value);
+      a.target = "_blank";
+      a.rel = "noopener";
+      const b = document.createElement("b");
+      b.textContent = s.title;
+      const small = document.createElement("small");
+      small.textContent = s.desc;
+      a.append(b, small);
+      list.appendChild(document.createElement("li")).appendChild(a);
+    });
+  }
+
+  select.addEventListener("change", () => {
+    localStorage.setItem(STORAGE_KEY, select.value);
+    render();
+  });
+  render();
+</script>
+</body>
+</html>
