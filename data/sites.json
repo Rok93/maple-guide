@@ -14,6 +14,11 @@
       "title": "사냥용 세팅 최적화",
       "desc": "환산주스텟 · 사냥 프리셋 맞출 때",
       "url": "https://maplescouter.com/ko/hunt/optimizer?name={name}&preset=00000"
+    },
+    {
+      "title": "6차(HEXA) 스킬 확인",
+      "desc": "환산주스텟 · 6차 스킬 찍기 전에",
+      "url": "https://maplescouter.com/ko/hexa?name={name}&preset=00000"
     }
   ],
   "general": [
