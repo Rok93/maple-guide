@@ -73,6 +73,17 @@
   }
   .sub b { color: var(--leaf); }
 
+  /* 주간 마감 카운트다운 */
+  .countdown {
+    width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 8px 20px 10px; color: var(--ink);
+    background: var(--panel); border: 3px solid var(--frame); border-radius: 14px;
+    box-shadow: 0 4px 0 rgba(60, 30, 0, 0.28);
+  }
+  .countdown small { display: block; color: var(--muted); font-size: 0.85rem; }
+  .countdown b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+  .countdown.soon { border-color: var(--leaf); }
+  .countdown.soon b { color: var(--leaf); }
+
   /* 탭 */
   .tabs { display: flex; justify-content: center; gap: 8px; margin: 22px 0 0; }
   .tabs button {
@@ -192,6 +203,10 @@
     </svg>
     <h1>메이플 챌린저스 육성 공략집</h1>
     <p class="sub"><b>2026-12-29 기준</b> · 고수 지인에게 들은 조언을 뉴비 눈높이로 정리한 메모입니다. 패치에 따라 달라질 수 있습니다.</p>
+    <div class="countdown" id="countdown" role="timer" hidden>
+      <small>이번 주 마감까지 (<span id="countdown-date"></span>)</small>
+      <b id="countdown-left"></b>
+    </div>
   </header>
 
   <div class="tabs" role="tablist">
@@ -202,7 +217,9 @@
   <div class="panel" id="tab-guide" data-tab="guide" role="tabpanel">
   <nav>
     <a href="#sites">내 캐릭터 조회</a>
+    <a href="#week">매주 할 일</a>
     <a href="#steps">육성 순서</a>
+    <a href="#once">한 번만</a>
     <a href="#tier">등급 컷</a>
     <a href="#weekly">주간 보스</a>
     <a href="#epic">에픽 던전</a>
@@ -232,6 +249,28 @@
     </div>
   </section>
 
+  <section id="week">
+    <h2>매주 할 일</h2>
+    <div class="body">
+<p class="note"><b>매주 수요일 밤 12시</b>에 마감되고 목요일 0시에 초기화됩니다. 2026년 12월 29일 기준. 일부는 공략 블로그 한 곳에만 나온 내용이라 수치는 게임에서 확인합니다. 출처: <a href="https://www.g-knowledge.com/2026/12/maple-thursday-reset-checklist.html" target="_blank" rel="noopener">목요일 초기화 체크리스트</a>, <a href="https://maplestory.nexon.com/Guide/N23GameInformation/Articles/470" target="_blank" rel="noopener">넥슨 가이드: 에픽 던전</a></p>
+<div class="table-wrap"><table>
+<tr><th>할 일</th><th>채우는 기준</th><th>받는 것</th></tr>
+<tr><td>주간 보스</td><td>12마리까지</td><td>메소, 해방 흔적</td></tr>
+<tr><td>솔 에르다 광산 (HEXA 버닝)</td><td>5만 마리 사냥 + 주간 보스로 입장권 최대 4장</td><td>장당 솔 에르다 1.5개 + 조각 50개</td></tr>
+<tr><td>챌린저스 아티팩트</td><td>주간 미션으로 공훈 20개를 모아 <b>강화하기</b> 누르기</td><td>아티팩트 레벨</td></tr>
+<tr><td>스페셜 드링크</td><td>1만 마리 사냥</td><td>교역 주화 5,000개</td></tr>
+<tr><td>아이템 버닝 PLUS</td><td>1만 마리 사냥</td><td>도전의 문장 500개</td></tr>
+<tr><td>주간 성장 미션</td><td>5,000마리 사냥, 몬스터파크 6회, 심볼 일일 퀘스트 12회 중 <b>하나</b></td><td>챌린저스 코인 1,500개</td></tr>
+<tr><td>에픽 던전</td><td>1회</td><td>경험치, 솔 에르다 1개 + 조각 15개</td></tr>
+<tr><td>길드</td><td>수로나 플래그 중 하나 참여</td><td>노블 스킬 포인트</td></tr>
+</table></div>
+<ul>
+<li>사냥 미션은 내 레벨 위아래 20레벨 안의 몬스터를 <b>혼자</b> 잡아야 셉니다. 파티 사냥은 안 됩니다.</li>
+<li>다 채운 뒤 <b>완료하기</b>를 눌러야 받는 것이 많습니다. 마감 전에 이벤트 창을 한 번 훑습니다.</li>
+</ul>
+    </div>
+  </section>
+
   <section id="steps">
     <h2>육성 순서</h2>
     <div class="body">
@@ -247,6 +286,29 @@
 <li><strong>최종 장비 맞추기</strong><span>방어구는 도전자 세트, 무기는 해방무기입니다.</span></li>
 <li><strong>자석펫 챙기기</strong><span>재획 사냥에는 필수급입니다. 지금은 30일짜리를 줍니다.</span></li>
 </ol>
+    </div>
+  </section>
+
+  <section id="once">
+    <h2>한 번만 하면 되는 것</h2>
+    <div class="body">
+<p class="note">지인 조언이 아니라 공략 블로그 내용입니다. 시즌 5, 2026년 12월 22일 수정본 기준. 출처: <a href="https://www.g-knowledge.com/2026/12/maple-challengers-season5-internal-guide.html" target="_blank" rel="noopener">시즌5 내실 정리</a></p>
+<div class="table-wrap"><table>
+<tr><th>할 일</th><th>효과</th></tr>
+<tr><td>"헬레나의 부름" 퀘스트 끝내기 (연합의 의지)</td><td>올스탯 5, 공격력/마력 5 영구</td></tr>
+<tr><td>영웅의 메아리를 배우고 버프 자동 사용에 넣기</td><td>공격력/마력 4%를 거의 상시 유지</td></tr>
+<tr><td>챌린저스 도전자 훈장 (브론즈 보상)</td><td>보스 데미지 5%</td></tr>
+<tr><td>챌린저스 도전자 칭호 (골드 보상)</td><td>보스 데미지 10%, 공격력/마력 10, 올스탯 20</td></tr>
+<tr><td>시그너스 캐릭터를 120레벨까지 키우기 (여제의 축복)</td><td>공격력/마력 최대 30</td></tr>
+</table></div>
+<ul>
+<li>칭호는 사냥할 때는 경험치 칭호, 보스 갈 때는 도전자 칭호로 바꿉니다.</li>
+<li><b>보스 도핑 가성비 조합</b>: 반짝이는 빨간 별 물약(보스 데미지 20%) + 전설의 영웅 비약(공격력/마력 30). 둘 다 2시간 갑니다.</li>
+</ul>
+<h3>챌린저스에서는 안 해도 되는 것</h3>
+<ul>
+<li>유니온, 링크 스킬 전수, 몬스터 컬렉션은 챌린저스에서 쓸 수 없습니다. 본 서버로 넘어간 뒤에 합니다.</li>
+</ul>
     </div>
   </section>
 
@@ -725,6 +787,27 @@
       list.appendChild(document.createElement("li")).appendChild(a);
     });
   }
+
+  // 주간 마감 카운트다운. 보는 사람의 시간대와 상관없이 한국 시간 목요일 0시가 기준이다
+  // 1970-01-01 이 목요일이라, 한국 시간으로 옮긴 값을 일주일로 나눈 나머지가 이번 주에 지난 시간이다
+  const HOUR = 3600 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY, KST = 9 * HOUR;
+  const weekLeft = (now) => WEEK - ((now + KST) % WEEK);
+  const countdown = document.getElementById("countdown");
+  function tick() {
+    const now = Date.now();
+    const left = weekLeft(now);
+    const lastDay = new Date(now + left + KST - DAY);
+    const pad = (n) => String(n).padStart(2, "0");
+    const days = Math.floor(left / DAY);
+    document.getElementById("countdown-date").textContent =
+      `${lastDay.getUTCMonth() + 1}/${lastDay.getUTCDate()} 수요일 밤 12시`;
+    document.getElementById("countdown-left").textContent =
+      (days ? `${days}일 ` : "") + `${pad(Math.floor(left % DAY / HOUR))}:${pad(Math.floor(left % HOUR / 60000))}:${pad(Math.floor(left % 60000 / 1000))}`;
+    countdown.classList.toggle("soon", left <= DAY);
+    countdown.hidden = false;
+  }
+  tick();
+  setInterval(tick, 1000);
 
   // 탭 전환. 주소 끝의 #tab-이름 또는 #섹션id 로 해당 탭이 열린다
   const tabButtons = [...document.querySelectorAll(".tabs button")];
