@@ -23,6 +23,7 @@
   ],
   "general": [
     { "title": "츄츄지지", "desc": "캐릭터 정보 검색", "url": "https://chuchu.gg" },
-    { "title": "메이플로드", "desc": "메이플 링크 길잡이", "url": "https://mapleroad.kr" }
+    { "title": "메이플로드", "desc": "메이플 링크 길잡이", "url": "https://mapleroad.kr" },
+    { "title": "메차트", "desc": "메소마켓 시세 차트", "url": "https://maplechart.com/mesomarket.html" }
   ]
 }
