@@ -9,7 +9,7 @@
 지원하는 마크다운 문법 (이것만 지원한다):
   ### 소제목 / 문단 / - 목록 / 1. 번호 목록 / | 표 | / > 참고 문구
   **굵게** / [글자](주소)
-머리말(front matter) 키: id, title, nav, kind(steps 만 지원)
+머리말(front matter) 키: id, title, nav, kind(steps 만 지원), tab(data/site.json 의 tabs 중 하나. 없으면 첫 탭)
 """
 import html
 import json
@@ -133,7 +133,7 @@ def render_section(path):
         f'    <div class="body">\n' + "\n".join(blocks) + "\n    </div>\n  </section>"
     )
     nav = f'    <a href="#{html.escape(meta["id"])}">{inline(meta["nav"])}</a>'
-    return meta["id"], nav, section
+    return meta["id"], nav, section, meta.get("tab", "")
 
 
 def load_json(name):
@@ -163,14 +163,38 @@ def build():
     files = sorted(CONTENT_DIR.glob("*.md"))
     if not files:
         fail("content/ 에 .md 파일이 없습니다")
-    seen, navs, sections = {"sites"}, [], []
+    tabs = site.get("tabs") or []
+    if not tabs or not all(t.get("id") and t.get("label") for t in tabs):
+        fail("data/site.json: tabs 에 id 와 label 을 가진 항목이 하나 이상 필요합니다")
+    tab_ids = [t["id"] for t in tabs]
+    seen = {"sites"} | {f"tab-{tab_id}" for tab_id in tab_ids}
+    navs = {tab_id: [] for tab_id in tab_ids}
+    sections = {tab_id: [] for tab_id in tab_ids}
     for path in files:
-        section_id, nav, section = render_section(path)
+        section_id, nav, section, tab = render_section(path)
+        tab = tab or tab_ids[0]
+        if tab not in navs:
+            fail(f"{path.name}: tab '{tab}' 은 data/site.json 의 tabs 에 없습니다")
         if section_id in seen:
             fail(f"{path.name}: id '{section_id}' 가 중복됩니다")
         seen.add(section_id)
-        navs.append(nav)
-        sections.append(section)
+        navs[tab].append(nav)
+        sections[tab].append(section)
+    for tab_id in tab_ids[1:]:
+        if not sections[tab_id]:
+            fail(f"data/site.json: 탭 '{tab_id}' 에 속한 content 파일이 없습니다")
+
+    tab_buttons = "\n".join(
+        f'    <button type="button" role="tab" data-tab="{html.escape(t["id"])}" '
+        f'aria-selected="{"true" if i == 0 else "false"}">{html.escape(t["label"])}</button>'
+        for i, t in enumerate(tabs)
+    )
+    other_panels = "\n\n".join(
+        f'  <div class="panel" id="tab-{html.escape(tab_id)}" data-tab="{html.escape(tab_id)}" '
+        f'role="tabpanel" hidden>\n  <nav>\n' + "\n".join(navs[tab_id]) + "\n  </nav>\n\n"
+        + "\n\n".join(sections[tab_id]) + "\n  </div>"
+        for tab_id in tab_ids[1:]
+    )
 
     general = "\n".join(
         f'        <li><a href="{html.escape(s["url"])}" target="_blank" rel="noopener">'
@@ -182,9 +206,12 @@ def build():
         "title": html.escape(site["title"]),
         "subtitle": html.escape(site["subtitle"]),
         "updated": html.escape(site["updated"]),
-        "nav": "\n".join(navs),
+        "tabs": tab_buttons,
+        "first_tab": html.escape(tab_ids[0]),
+        "nav": "\n".join(navs[tab_ids[0]]),
+        "other_panels": other_panels,
         "general_sites": general,
-        "sections": "\n\n".join(sections),
+        "sections": "\n\n".join(sections[tab_ids[0]]),
         "characters_json": js_literal(characters),
         "character_sites_json": js_literal(sites.get("character", [])),
     }

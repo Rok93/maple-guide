@@ -73,6 +73,20 @@
   }
   .sub b { color: var(--leaf); }
 
+  /* 탭 */
+  .tabs { display: flex; justify-content: center; gap: 8px; margin: 22px 0 0; }
+  .tabs button {
+    font: inherit; font-weight: 700; font-size: 1.02rem; color: var(--ink); cursor: pointer;
+    padding: 9px 22px; background: var(--panel); border: 3px solid var(--frame);
+    border-radius: 14px 14px 4px 4px; opacity: 0.75;
+  }
+  .tabs button[aria-selected="true"] {
+    color: #fff; opacity: 1; background: linear-gradient(var(--bar-top), var(--bar-low));
+    border-color: var(--bar-edge); text-shadow: 0 1px 0 var(--bar-edge);
+    box-shadow: 0 3px 0 var(--bar-edge), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .panel[hidden] { display: none; }
+
   /* 메뉴 버튼 */
   nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 6px; }
   nav a {
@@ -180,6 +194,11 @@
     <p class="sub"><b>{{updated}} 기준</b> · {{subtitle}}</p>
   </header>
 
+  <div class="tabs" role="tablist">
+{{tabs}}
+  </div>
+
+  <div class="panel" id="tab-{{first_tab}}" data-tab="{{first_tab}}" role="tabpanel">
   <nav>
     <a href="#sites">내 캐릭터 조회</a>
 {{nav}}
@@ -201,6 +220,9 @@
   </section>
 
 {{sections}}
+  </div>
+
+{{other_panels}}
 </main>
 
 <footer>
@@ -238,6 +260,27 @@
       list.appendChild(document.createElement("li")).appendChild(a);
     });
   }
+
+  // 탭 전환. 주소 끝의 #tab-이름 또는 #섹션id 로 해당 탭이 열린다
+  const tabButtons = [...document.querySelectorAll(".tabs button")];
+  const panels = [...document.querySelectorAll(".panel")];
+  function showTab(id) {
+    panels.forEach((panel) => { panel.hidden = panel.dataset.tab !== id; });
+    tabButtons.forEach((button) => button.setAttribute("aria-selected", String(button.dataset.tab === id)));
+  }
+  function openFromHash() {
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const panel = target ? target.closest(".panel") : null;
+    showTab(panel ? panel.dataset.tab : panels[0].dataset.tab);
+    if (target && target !== panel) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }
+  tabButtons.forEach((button) => button.addEventListener("click", () => {
+    showTab(button.dataset.tab);
+    history.replaceState(null, "", "#tab-" + button.dataset.tab);
+  }));
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
 
   select.addEventListener("change", () => {
     localStorage.setItem(STORAGE_KEY, select.value);

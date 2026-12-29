@@ -73,6 +73,20 @@
   }
   .sub b { color: var(--leaf); }
 
+  /* 탭 */
+  .tabs { display: flex; justify-content: center; gap: 8px; margin: 22px 0 0; }
+  .tabs button {
+    font: inherit; font-weight: 700; font-size: 1.02rem; color: var(--ink); cursor: pointer;
+    padding: 9px 22px; background: var(--panel); border: 3px solid var(--frame);
+    border-radius: 14px 14px 4px 4px; opacity: 0.75;
+  }
+  .tabs button[aria-selected="true"] {
+    color: #fff; opacity: 1; background: linear-gradient(var(--bar-top), var(--bar-low));
+    border-color: var(--bar-edge); text-shadow: 0 1px 0 var(--bar-edge);
+    box-shadow: 0 3px 0 var(--bar-edge), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .panel[hidden] { display: none; }
+
   /* 메뉴 버튼 */
   nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 6px; }
   nav a {
@@ -180,6 +194,12 @@
     <p class="sub"><b>2026-12-29 기준</b> · 고수 지인에게 들은 조언을 뉴비 눈높이로 정리한 메모입니다. 패치에 따라 달라질 수 있습니다.</p>
   </header>
 
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="guide" aria-selected="true">육성 공략</button>
+    <button type="button" role="tab" data-tab="boss" aria-selected="false">보스 공략</button>
+  </div>
+
+  <div class="panel" id="tab-guide" data-tab="guide" role="tabpanel">
   <nav>
     <a href="#sites">내 캐릭터 조회</a>
     <a href="#steps">육성 순서</a>
@@ -468,6 +488,77 @@
 </ul>
     </div>
   </section>
+  </div>
+
+  <div class="panel" id="tab-boss" data-tab="boss" role="tabpanel" hidden>
+  <nav>
+    <a href="#jinhilla">노말 진힐라</a>
+  </nav>
+
+  <section id="jinhilla">
+    <h2>노말 진힐라</h2>
+    <div class="body">
+<p class="note">지인 조언이 아니라 공략 글에서 모은 내용입니다. 읽은 글이 2022년과 2025년 것이라 지금과 다를 수 있습니다. 가기 전에 최신 공략 영상을 하나 보고, 연습 모드로 확인합니다. 출처: <a href="https://ggudol.com/1717" target="_blank" rel="noopener">노말·하드 진힐라 공략 정리 (2025년 7월)</a>, <a href="https://www.inven.co.kr/board/maple/2299/8515893" target="_blank" rel="noopener">진 힐라 공략 정리 (2022년 2월)</a></p>
+<h3>한눈에</h3>
+<div class="table-wrap"><table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>전투력 컷</td><td>1,900만. 메린이 컷은 2,500만 (시즌 5 컷표 기준)</td></tr>
+<tr><td>제한 시간</td><td>30분</td></tr>
+<tr><td>해방 흔적</td><td>45 (제네시스 패스가 있으면 3배)</td></tr>
+<tr><td>챌린저스 점수</td><td>2,000점</td></tr>
+<tr><td>성격</td><td>딜로 밀어붙일 수 없는 보스. 패턴을 모르면 딜이 충분해도 죽음</td></tr>
+</table></div>
+<h3>핵심 구조: 해골, 붉은 실, 낫, 제단</h3>
+<ol>
+<li><b>초록 해골이 목숨입니다.</b> 체력이 0이 되면 해골 하나가 깨집니다.</li>
+<li><b>붉은 실에 맞으면 해골 하나가 붉게 변합니다.</b> 아직 잃은 것은 아니고 묶인 상태입니다. 맞으면 2초 동안 움직이지 못합니다.</li>
+<li><b>정해진 시간마다 낫으로 벱니다.</b> 그 순간 붉은 해골의 수만큼 목숨을 잃습니다. 무적기로도 못 막습니다.</li>
+<li><b>제단을 풀면 붉은 해골이 초록으로 돌아옵니다.</b> 그래서 제단은 낫이 오기 전에 풉니다.</li>
+</ol>
+<ul>
+<li>남은 해골이 전부 붉은 상태에서 실에 또 맞으면 그대로 끝납니다.</li>
+</ul>
+<h3>낫 타이밍에 맞춘 운영</h3>
+<div class="table-wrap"><table>
+<tr><th>낫까지 남은 시간</th><th>할 일</th></tr>
+<tr><td>40~50초 전</td><td>제단 준비를 시작</td></tr>
+<tr><td>20~40초 전</td><td>제단을 풀어 붉은 해골을 초록으로 되돌림</td></tr>
+<tr><td>20초 전부터</td><td>실을 절대 맞지 않음</td></tr>
+</table></div>
+<ul>
+<li>낫 주기는 보스 체력이 줄수록 짧아집니다. 노말은 180초, 150초, 120초라는 자료와 182초, 151초 두 단계뿐이라는 자료가 있습니다. 화면의 시간을 보고 맞춥니다.</li>
+</ul>
+<h3>그 밖의 패턴</h3>
+<ul>
+<li>힐라의 등 뒤에 붙어서 딜합니다. 앞쪽으로 나가는 공격을 피하기 쉽습니다.</li>
+<li>낫 색깔로 피하는 방향이 갈립니다. <b>초록 낫은 앞, 보라 낫은 뒤</b>로 피합니다.</li>
+<li>스우와 데미안의 그림자가 소환되면 빨리 잡습니다.</li>
+<li>가장 흔한 사망 원인은 실에 묶인 직후 뼈 파동을 맞는 것입니다.</li>
+</ul>
+<h3>데미안 낙인과 비교</h3>
+<ul>
+<li>비슷한 점: 쌓인 것을 제단에서 풀지 않으면 목숨을 잃습니다.</li>
+<li>다른 점: 낙인은 다 쌓여야 터지지만, 낫은 안 맞고 버텨도 정해진 시간에 옵니다. 그리고 한 번에 여러 목숨을 잃을 수 있습니다.</li>
+</ul>
+<h3>연습 순서</h3>
+<ol>
+<li>최신 공략 영상을 하나 봅니다.</li>
+<li>연습 모드에서 딜은 신경 쓰지 않고 10분 버티기부터 합니다. 연습 모드는 횟수 제한이 없습니다.</li>
+<li>실 피하기, 낫 시간 보기, 제단 풀기 세 가지가 손에 익으면 실전에 갑니다.</li>
+</ol>
+<ul>
+<li>챌린저스 보스 미션 점수와 아이템 버닝 조건은 연습 모드로도 인정되지만, 해방 흔적은 실전으로 잡아야 쌓입니다.</li>
+</ul>
+<h3>확인이 필요한 것</h3>
+<ul>
+<li>제단이 생기는 조건과 푸는 조작이 자료마다 다릅니다. "촛불이 다 켜지면 생기고 채집 키로 푼다"는 글과 "평타로 촛불을 얻어 정화한다"는 글이 있습니다.</li>
+<li>전투 중 물약과 회복 스킬이 막혀 있고 제단을 풀면 5초 동안만 물약을 쓸 수 있다는 글이 있습니다. 2022년 글이고 노말에도 해당하는지 확인하지 못했습니다.</li>
+<li>시작할 때 해골이 몇 개인지 (5개라는 자료가 있음)</li>
+<li>연습 모드에서 쓴 물약이 나올 때 복구되는지</li>
+</ul>
+    </div>
+  </section>
+  </div>
 </main>
 
 <footer>
@@ -535,6 +626,27 @@
       list.appendChild(document.createElement("li")).appendChild(a);
     });
   }
+
+  // 탭 전환. 주소 끝의 #tab-이름 또는 #섹션id 로 해당 탭이 열린다
+  const tabButtons = [...document.querySelectorAll(".tabs button")];
+  const panels = [...document.querySelectorAll(".panel")];
+  function showTab(id) {
+    panels.forEach((panel) => { panel.hidden = panel.dataset.tab !== id; });
+    tabButtons.forEach((button) => button.setAttribute("aria-selected", String(button.dataset.tab === id)));
+  }
+  function openFromHash() {
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const panel = target ? target.closest(".panel") : null;
+    showTab(panel ? panel.dataset.tab : panels[0].dataset.tab);
+    if (target && target !== panel) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }
+  tabButtons.forEach((button) => button.addEventListener("click", () => {
+    showTab(button.dataset.tab);
+    history.replaceState(null, "", "#tab-" + button.dataset.tab);
+  }));
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
 
   select.addEventListener("change", () => {
     localStorage.setItem(STORAGE_KEY, select.value);
