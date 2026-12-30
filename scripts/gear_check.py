@@ -1,12 +1,14 @@
 """낀 장비를 공략집 목표(content/35-gear.md)와 비교한다. 외부 호출 없는 순수 계산.
 
-evaluate(장비 목록, 세트 목록, 주스탯, 공격력|마력) -> [{"name", "ok", "text"}, ...]
+evaluate(장비 목록, 세트 목록, 주스탯, 공격력|마력) -> [{"name", "ok", "min", "text"}, ...]
+ok 는 권장 기준 통과, min 은 권장에는 못 미치지만 최소 기준은 통과했다는 뜻이다.
 목표를 바꾸면 content/35-gear.md 도 같이 고친다. 결과 순서가 화면에 보이는 우선순위다.
 """
 import re
 
 GRADES = ["레어", "에픽", "유니크", "레전드리"]
 DAWN_RING = "여명의 가디언 엔젤 링"
+EVENT_RING_BEST, EVENT_RING_MIN = 21, 18  # 레전드리 주스탯 %
 # 이벤트 링이 아닌 반지. 특수 스킬 반지는 special_ring_level 로 따로 거른다
 NOT_EVENT_RINGS = {DAWN_RING, "가디언 엔젤 링", "실버블라썸 링", "고귀한 이피아의 반지", "거대한 공포", "마이스터링"}
 
@@ -29,8 +31,8 @@ def number(value):
     return int(value or 0)
 
 
-def result(name, problems, done):
-    return {"name": name, "ok": not problems, "text": " / ".join(problems) or done}
+def result(name, problems, done, minimum=False):
+    return {"name": name, "ok": not problems, "min": bool(problems) and minimum, "text": " / ".join(problems) or done}
 
 
 def check_emblem(items, attack):
@@ -64,14 +66,16 @@ def check_event_rings(rings, stat):
     problems = []
     if len(events) < 2:
         problems.append(f"{len(events)}개 착용 → 2개")
+    minimum = len(events) >= 2
     # 목표에 가까운 2개만 본다
     scored = sorted(((sum(percent_lines(r, "potential_option", {stat, "올스탯"})), r) for r in events),
                     key=lambda pair: -pair[0])[:2]
     for total, ring in scored:
-        if not grade_at_least(ring.get("potential_option_grade"), "레전드리") or total < 21:
+        if not grade_at_least(ring.get("potential_option_grade"), "레전드리") or total < EVENT_RING_BEST:
             grade = ring.get("potential_option_grade") or "잠재 없음"
-            problems.append(f"{ring['item_name']} {grade} {stat} {total}% → 레전드리 21%")
-    return result("이벤트 링 2개", problems, f"둘 다 레전드리 {stat} 21% 이상")
+            minimum = minimum and grade_at_least(grade, "레전드리") and total >= EVENT_RING_MIN
+            problems.append(f"{ring['item_name']} {grade} {stat} {total}% (권장 레전드리 {EVENT_RING_BEST}%, 최소 {EVENT_RING_MIN}%)")
+    return result("이벤트 링 2개", problems, f"둘 다 레전드리 {stat} {EVENT_RING_BEST}% 이상", minimum)
 
 
 def check_named(items, slot, target):

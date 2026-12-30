@@ -239,7 +239,7 @@
     <h2>캐릭터 현황</h2>
     <div class="body">
       <div class="cards" id="cards"></div>
-      <p class="note">1시간마다 자동으로 갱신됩니다. 전투력은 마지막으로 저장된 장비 기준이라, 사냥용 세팅이면 낮게 나옵니다. 권장 전투력은 보스를 처음 잡는 사람 기준의 어림값이고, 등급은 챌린저스 점수로 정해집니다. 템 세팅은 지금 켜진 장비 프리셋을 아래 "템 세팅" 목표와 비교한 결과이고, 위에 있는 것부터 하면 됩니다. Data based on NEXON Open API</p>
+      <p class="note">1시간마다 자동으로 갱신됩니다. 전투력은 마지막으로 저장된 장비 기준이라, 사냥용 세팅이면 낮게 나옵니다. 권장 전투력은 보스를 처음 잡는 사람 기준의 어림값이고, 등급은 챌린저스 점수로 정해집니다. 템 세팅은 지금 켜진 장비 프리셋을 아래 "템 세팅" 목표와 비교한 결과이고, 위에 있는 것부터 하면 됩니다. ✅ 권장 기준 통과, 🟡 최소 기준 통과, ❌ 아직. Data based on NEXON Open API</p>
     </div>
   </section>
 
@@ -332,7 +332,8 @@
     // 템 세팅 진단. 판정은 scripts/gear_check.py 가 하고 여기서는 보여주기만 한다
     if (status.gear) {
       const gear = add(box, "div", "", "gear");
-      const done = status.gear.filter((g) => g.ok), todo = status.gear.filter((g) => !g.ok);
+      const done = status.gear.filter((g) => g.ok), min = status.gear.filter((g) => g.min);
+      const todo = status.gear.filter((g) => !g.ok && !g.min);
       const list = (parent, mark, rows) => {
         const ul = add(parent, "ul");
         rows.forEach((g) => {
@@ -341,8 +342,9 @@
           add(li, "span", g.text);
         });
       };
-      add(gear, "strong", `템 세팅 ${done.length}/${status.gear.length} 완료`);
+      add(gear, "strong", `템 세팅 ${done.length}/${status.gear.length} 완료` + (min.length ? ` · 최소 기준 ${min.length}개` : ""));
       if (todo.length) list(gear, "❌", todo);
+      if (min.length) list(gear, "🟡", min);
       if (done.length) {
         const details = add(gear, "details");
         add(details, "summary", `완료한 것 ${done.length}개 보기`);
