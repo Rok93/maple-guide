@@ -1,0 +1,42 @@
+# 페이지 배포와 캐릭터 현황 갱신. push 할 때와 매시 7분에 실행한다.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: index.html 이 최신인지 확인
+        run: python3 scripts/build.py --check
+      - name: 배포할 파일만 모으기
+        run: mkdir _site && cp index.html _site/
+      - name: 캐릭터 현황 조회
+        env:
+          NEXON_API_KEY: ${{ secrets.NEXON_API_KEY }}
+        run: python3 scripts/fetch_status.py _site/status.json
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

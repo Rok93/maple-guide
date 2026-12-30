@@ -173,6 +173,16 @@
   .links b { display: block; color: var(--link); }
   .links small { color: var(--muted); font-size: 0.86rem; }
 
+  /* 캐릭터 현황 카드 */
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .card { padding: 12px 14px; background: var(--panel-alt); border: 2px solid var(--frame-soft); border-radius: 12px; }
+  .card h3 { margin: 0 0 6px; }
+  .card p { margin: 6px 0 0; }
+  .card small { color: var(--muted); font-size: 0.86rem; }
+  .card .power { font-size: 1.25rem; font-weight: 700; }
+  .exp { height: 12px; margin-top: 4px; background: var(--panel); border: 2px solid var(--frame); border-radius: 8px; overflow: hidden; }
+  .exp i { display: block; height: 100%; background: linear-gradient(#c9ee6a, var(--grass)); }
+
   /* 표 */
   .table-wrap { overflow-x: auto; border: 2px solid var(--frame-soft); border-radius: 10px; margin: 10px 0; }
   table { border-collapse: collapse; width: 100%; font-size: 0.94rem; }
@@ -219,6 +229,14 @@
 {{nav}}
   </nav>
 
+  <section id="status" hidden>
+    <h2>캐릭터 현황</h2>
+    <div class="body">
+      <div class="cards" id="cards"></div>
+      <p class="note">1시간마다 자동으로 갱신됩니다. 전투력은 마지막으로 저장된 장비 기준이라, 사냥용 세팅이면 낮게 나옵니다. 다음 등급은 등급 컷 표의 초보 기준 전투력만 본 어림값이고, 챌린저스 점수는 따로 채워야 합니다. Data based on NEXON Open API</p>
+    </div>
+  </section>
+
   <section id="sites">
     <h2>내 캐릭터 조회</h2>
     <div class="body">
@@ -248,6 +266,7 @@
   // 아래 두 값은 data/characters.json, data/sites.json 에서 빌드 때 들어온다
   const CHARACTERS = {{characters_json}};
   const SITES = {{character_sites_json}};
+  const TIERS = {{tiers_json}};
 
   const buildUrl = (template, name) => template.replace("{name}", encodeURIComponent(name));
 
@@ -275,6 +294,45 @@
       list.appendChild(document.createElement("li")).appendChild(a);
     });
   }
+
+  // 캐릭터 현황. status.json 은 GitHub Actions 가 1시간마다 새로 올린다. 없으면 창을 숨긴 채 둔다
+  function formatPower(value) {
+    const man = Math.floor(value / 10000);
+    const eok = Math.floor(man / 10000);
+    return [eok && `${eok}억`, man % 10000 && `${(man % 10000).toLocaleString("ko-KR")}만`].filter(Boolean).join(" ") || "0";
+  }
+  function nextTier(power) {
+    const next = TIERS.find((t) => t.power > power);
+    if (!next) return "모든 등급 컷을 넘었습니다";
+    const names = TIERS.filter((t) => t.power === next.power).map((t) => t.name).join("·");
+    return `다음 등급 ${names}까지 ${formatPower(next.power - power)}`;
+  }
+  function card(character, status) {
+    const add = (parent, tag, text, className) => {
+      const node = parent.appendChild(document.createElement(tag));
+      if (text) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    };
+    const box = document.createElement("div");
+    box.className = "card";
+    add(box, "h3", character.label);
+    add(box, "div", `Lv.${status.level} (${status.exp.toFixed(2)}%)`);
+    add(add(box, "div", "", "exp"), "i").style.width = `${Math.min(100, status.exp)}%`;
+    add(box, "p", `전투력 ${formatPower(status.power)}`, "power");
+    add(box, "div", nextTier(status.power));
+    const [, month, day, time] = status.time.match(/^\d+-(\d+)-(\d+)T(\d+:\d+)/);
+    add(box, "small", `${Number(month)}/${Number(day)} ${time} 조회`);
+    return box;
+  }
+  fetch("status.json", { cache: "no-store" })
+    .then((response) => (response.ok ? response.json() : {}))
+    .then((all) => {
+      const cards = CHARACTERS.filter((c) => all[c.name]).map((c) => card(c, all[c.name]));
+      document.getElementById("cards").append(...cards);
+      document.getElementById("status").hidden = cards.length === 0;
+    })
+    .catch(() => {});
 
   // 주간 마감 카운트다운. 보는 사람의 시간대와 상관없이 한국 시간 목요일 0시가 기준이다
   // 1970-01-01 이 목요일이라, 한국 시간으로 옮긴 값을 일주일로 나눈 나머지가 이번 주에 지난 시간이다

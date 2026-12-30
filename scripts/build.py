@@ -152,6 +152,7 @@ def build():
     site = load_json("site.json")
     characters = load_json("characters.json")
     sites = load_json("sites.json")
+    tiers = load_json("tiers.json")
 
     for character in characters:
         if not character.get("label") or not character.get("name"):
@@ -167,7 +168,7 @@ def build():
     if not tabs or not all(t.get("id") and t.get("label") for t in tabs):
         fail("data/site.json: tabs 에 id 와 label 을 가진 항목이 하나 이상 필요합니다")
     tab_ids = [t["id"] for t in tabs]
-    seen = {"sites"} | {f"tab-{tab_id}" for tab_id in tab_ids}
+    seen = {"sites", "status"} | {f"tab-{tab_id}" for tab_id in tab_ids}
     navs = {tab_id: [] for tab_id in tab_ids}
     sections = {tab_id: [] for tab_id in tab_ids}
     for path in files:
@@ -213,6 +214,7 @@ def build():
         "general_sites": general,
         "sections": "\n\n".join(sections[tab_ids[0]]),
         "characters_json": js_literal(characters),
+        "tiers_json": js_literal(tiers),
         "character_sites_json": js_literal(sites.get("character", [])),
     }
     page = TEMPLATE.read_text(encoding="utf-8")

@@ -1,2 +1,4 @@
 .pii-denylist
 .DS_Store
+_site/
+status.json
