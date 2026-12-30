@@ -168,7 +168,7 @@ def build():
     if not tabs or not all(t.get("id") and t.get("label") for t in tabs):
         fail("data/site.json: tabs 에 id 와 label 을 가진 항목이 하나 이상 필요합니다")
     tab_ids = [t["id"] for t in tabs]
-    seen = {"sites", "status"} | {f"tab-{tab_id}" for tab_id in tab_ids}
+    seen = {"sites", "status", "race"} | {f"tab-{tab_id}" for tab_id in tab_ids}
     navs = {tab_id: [] for tab_id in tab_ids}
     sections = {tab_id: [] for tab_id in tab_ids}
     for path in files:

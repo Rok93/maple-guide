@@ -189,6 +189,28 @@
   .gear li span { color: var(--muted); overflow-wrap: anywhere; }
   .gear summary { cursor: pointer; font-weight: 700; color: var(--link); }
 
+  /* 성장 레이스 */
+  .race { --s0: #2a78d6; --s1: #eb6834; --grid: #eadfc8; }
+  @media (prefers-color-scheme: dark) { .race { --s0: #3987e5; --s1: #d95926; --grid: #463b2f; } }
+  .range { display: flex; gap: 8px; margin-top: 14px; }
+  .range button {
+    font: inherit; font-weight: 700; font-size: 0.9rem; color: var(--ink); cursor: pointer; padding: 5px 14px;
+    background: var(--panel-alt); border: 2px solid var(--frame-soft); border-radius: 10px;
+  }
+  .range button[aria-pressed="true"] { border-color: var(--leaf); color: var(--link); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.9rem; margin: 8px 0 0; }
+  .key { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; touch-action: pan-y; }
+  .chart text { fill: var(--muted); font-size: 12px; font-family: inherit; }
+  .chart .tip {
+    position: absolute; top: 0; pointer-events: none; padding: 6px 10px; font-size: 0.85rem; white-space: nowrap;
+    background: var(--panel); border: 2px solid var(--frame); border-radius: 10px; line-height: 1.5;
+  }
+  .race details { margin-top: 12px; }
+  #race-week th, #race-week td { padding: 8px 6px; }
+  .race summary { cursor: pointer; font-weight: 700; color: var(--link); }
+
   /* 표 */
   .table-wrap { overflow-x: auto; border: 2px solid var(--frame-soft); border-radius: 10px; margin: 10px 0; }
   table { border-collapse: collapse; width: 100%; font-size: 0.94rem; }
@@ -231,6 +253,7 @@
 
   <div class="panel" id="tab-{{first_tab}}" data-tab="{{first_tab}}" role="tabpanel">
   <nav>
+    <a href="#race" id="race-link" hidden>성장 레이스</a>
     <a href="#sites">내 캐릭터 조회</a>
 {{nav}}
   </nav>
@@ -240,6 +263,21 @@
     <div class="body">
       <div class="cards" id="cards"></div>
       <p class="note">1시간마다 자동으로 갱신됩니다. 전투력은 마지막으로 저장된 장비 기준이라, 사냥용 세팅이면 낮게 나옵니다. 권장 전투력은 보스를 처음 잡는 사람 기준의 어림값이고, 등급은 챌린저스 점수로 정해집니다. 템 세팅은 지금 켜진 장비 프리셋을 아래 "템 세팅" 목표와 비교한 결과이고, 위에 있는 것부터 하면 됩니다. ✅ 권장 기준 통과, 🟡 최소 기준 통과, ❌ 아직. Data based on NEXON Open API</p>
+    </div>
+  </section>
+
+  <section id="race" class="race" hidden>
+    <h2>성장 레이스</h2>
+    <div class="body">
+      <div id="race-week"></div>
+      <div class="range" id="race-range"></div>
+      <div class="legend" id="race-legend"></div>
+      <h3>전투력</h3>
+      <div class="chart" id="race-power"></div>
+      <h3>레벨</h3>
+      <div class="chart" id="race-level"></div>
+      <details><summary>날짜별 숫자 보기</summary><div id="race-table"></div></details>
+      <p class="note">날짜마다 그날 마지막 값이고, 오늘은 마지막 조회 값입니다. 사냥용 세팅으로 끝낸 날은 전투력이 낮게 나옵니다. "레벨업"은 다음 레벨까지 남은 날을 최근 3일 속도로 어림한 값입니다. Data based on NEXON Open API</p>
     </div>
   </section>
 
@@ -353,12 +391,193 @@
     }
     return box;
   }
+  // 성장 레이스. 기록은 scripts/fetch_status.py 가 날짜별로 모은 history 에 오늘 값을 붙여 그린다
+  const el = (parent, tag, text, className) => {
+    const node = parent.appendChild(document.createElement(tag));
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const DAY_MS = 24 * 3600 * 1000;
+  const shiftDate = (date, days) => new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
+  const shortDate = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+  const progress = (row) => row.level + row.exp / 100;
+
+  function raceRows(status) {
+    const today = { ...status, date: status.time.slice(0, 10) };
+    return [...(status.history || []).filter((row) => row.date < today.date), today];
+  }
+  // 이번 주는 목요일 0시부터라, 지난 수요일의 마지막 값과 비교한다
+  function weekBase(rows) {
+    const today = rows[rows.length - 1].date;
+    const wednesday = shiftDate(today, -((new Date(today).getUTCDay() + 3) % 7) - 1);
+    return rows.find((row) => row.date === wednesday);
+  }
+  function daysToLevel(rows) {
+    const now = rows[rows.length - 1];
+    const past = rows.slice(0, -1);
+    const base = past.filter((row) => row.date <= shiftDate(now.date, -3)).pop() || past[0];
+    if (!base) return null;
+    // 지난 날짜의 값은 그날이 끝날 때의 값이다
+    const days = (Date.parse(now.time) - Date.parse(`${shiftDate(base.date, 1)}T00:00+09:00`)) / DAY_MS;
+    const speed = (progress(now) - progress(base)) / days;
+    return days >= 1 && speed > 0 ? Math.ceil((1 - now.exp / 100) / speed) : null;
+  }
+  function makeTable(parent, head, rows) {
+    const table = el(el(parent, "div", "", "table-wrap"), "table");
+    const tr = el(table, "tr");
+    head.forEach((text) => el(tr, "th", text));
+    rows.forEach((cells) => { const line = el(table, "tr"); cells.forEach((text) => el(line, "td", text)); });
+  }
+  function niceTicks(min, max, minStep) {
+    const raw = Math.max((max - min) / 4, minStep), unit = 10 ** Math.floor(Math.log10(raw));
+    const step = Math.max(minStep, [1, 2, 5, 10].find((n) => n * unit >= raw) * unit);
+    const ticks = [];
+    for (let v = Math.floor(min / step) * step; v < max + step; v += step) ticks.push(v);
+    return ticks;
+  }
+  function drawChart(box, series, dates, value, format, axisFormat, minStep) {
+    const width = box.clientWidth;
+    if (!width) return;
+    box.textContent = "";
+    const H = 210, L = 58, R = 14, T = 10, B = 26;
+    const svgNode = (parent, tag, attrs, text) => {
+      const node = parent.appendChild(document.createElementNS("http://www.w3.org/2000/svg", tag));
+      Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+      if (text) node.textContent = text;
+      return node;
+    };
+    const lines = series.map((s) => ({
+      ...s, points: dates.map((d) => s.rows.find((row) => row.date === d)).map((row) => (row ? value(row) : null)),
+    }));
+    const all = lines.flatMap((s) => s.points).filter((v) => v !== null);
+    const ticks = niceTicks(Math.min(...all), Math.max(...all), minStep);
+    const low = ticks[0], high = ticks[ticks.length - 1];
+    const x = (i) => (dates.length === 1 ? (L + width - R) / 2 : L + (i * (width - L - R)) / (dates.length - 1));
+    const y = (v) => T + ((high - v) * (H - T - B)) / (high - low);
+    const svg = svgNode(box, "svg", { viewBox: `0 0 ${width} ${H}`, height: H, role: "img", tabindex: 0, "aria-label": `${box.previousElementSibling.textContent} 그래프. 숫자는 아래 날짜별 표에 있습니다` });
+    ticks.forEach((v) => {
+      svgNode(svg, "line", { x1: L, x2: width - R, y1: y(v), y2: y(v), stroke: "var(--grid)" });
+      svgNode(svg, "text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, axisFormat(v));
+    });
+    const every = Math.ceil(dates.length / Math.max(2, Math.floor((width - L - R) / 52)));
+    dates.forEach((d, i) => {
+      if ((dates.length - 1 - i) % every === 0) svgNode(svg, "text", { x: x(i), y: H - 6, "text-anchor": i === dates.length - 1 && dates.length > 1 ? "end" : "middle", dx: i === dates.length - 1 && dates.length > 1 ? R : 0 }, shortDate(d));
+    });
+    const cross = svgNode(svg, "line", { y1: T, y2: H - B, stroke: "var(--muted)", visibility: "hidden" });
+    lines.forEach((s) => {
+      let path = "", pen = "M";
+      s.points.forEach((v, i) => {
+        if (v === null) { pen = "M"; return; }
+        path += `${pen}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+        pen = "L";
+      });
+      svgNode(svg, "path", { d: path, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      const last = s.points.length - 1;
+      if (s.points[last] !== null) svgNode(svg, "circle", { cx: x(last), cy: y(s.points[last]), r: 5, fill: s.color, stroke: "var(--panel)", "stroke-width": 2 });
+    });
+    const tip = el(box, "div", "", "tip");
+    tip.hidden = true;
+    let current = dates.length - 1;
+    const show = (i) => {
+      current = Math.max(0, Math.min(dates.length - 1, i));
+      cross.setAttribute("x1", x(current));
+      cross.setAttribute("x2", x(current));
+      cross.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      el(tip, "div", shortDate(dates[current]));
+      lines.forEach((s) => {
+        const row = el(tip, "div");
+        el(row, "i", "", "key").style.background = s.color;
+        el(row, "b", s.points[current] === null ? "기록 없음" : format(s.rows.find((r) => r.date === dates[current])));
+        row.append(` ${s.label}`);
+      });
+      tip.hidden = false;
+      const left = x(current) + 12;
+      tip.style.left = `${Math.max(0, left + tip.offsetWidth > width ? x(current) - 12 - tip.offsetWidth : left)}px`;
+    };
+    const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+    const pick = (event) => {
+      const at = event.clientX - svg.getBoundingClientRect().left;
+      show(dates.length === 1 ? 0 : Math.round(((at - L) * (dates.length - 1)) / (width - L - R)));
+    };
+    svg.addEventListener("pointermove", pick);
+    svg.addEventListener("pointerdown", pick);
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("focus", () => show(current));
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", (event) => {
+      const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (move) { event.preventDefault(); show(current + move); }
+    });
+  }
+  // 숨은 탭에서는 폭이 0이라 못 그린다. 그래서 탭을 열 때와 창 크기가 바뀔 때도 부른다
+  let drawRace = () => {};
+  function renderRace(all) {
+    // 색은 순서가 아니라 캐릭터에 붙는다
+    const series = CHARACTERS.map((c, i) => ({ label: c.label, color: `var(--s${i})`, status: all[c.name] }))
+      .filter((s) => s.status && s.status.history && s.status.history.length)
+      .map((s) => ({ ...s, rows: raceRows(s.status) }));
+    if (!series.length) return;
+    const signed = (value, text) => (value > 0 ? `+${text}` : value < 0 ? `-${text}` : "그대로");
+    const week = series.map((s) => {
+      const now = s.rows[s.rows.length - 1], base = weekBase(s.rows);
+      return { s, now, power: base ? now.power - base.power : null, level: base ? progress(now) - progress(base) : null };
+    });
+    const best = Math.max(...week.map((w) => w.power ?? -Infinity));
+    const winners = week.filter((w) => w.power === best && best > 0);
+    makeTable(document.getElementById("race-week"), ["이번 주", "전투력", "레벨", "레벨업"], week.map((w) => {
+      const days = daysToLevel(w.s.rows);
+      return [
+        (week.length > 1 && winners.length === 1 && winners[0] === w ? "🏆 " : "") + w.s.label,
+        w.power === null ? "기록 없음" : signed(Math.trunc(w.power / 10000), formatPower(Math.abs(w.power))),
+        w.level === null ? "기록 없음" : signed(w.level, w.level ? Math.abs(w.level).toFixed(2) : ""),
+        days ? `약 ${days}일` : "-",
+      ];
+    }));
+    const legend = document.getElementById("race-legend");
+    series.forEach((s) => {
+      const item = el(legend, "span");
+      el(item, "i", "", "key").style.background = s.color;
+      item.append(s.label);
+    });
+    const dates = [...new Set(series.flatMap((s) => s.rows.map((row) => row.date)))].sort();
+    makeTable(document.getElementById("race-table"), ["날짜", ...series.flatMap((s) => [`${s.label} 전투력`, "레벨"])],
+      [...dates].reverse().map((d) => [shortDate(d), ...series.flatMap((s) => {
+        const row = s.rows.find((r) => r.date === d);
+        return row ? [formatPower(row.power), progress(row).toFixed(2)] : ["-", "-"];
+      })]));
+    let range = 7;
+    const draw = () => {
+      const shown = range ? dates.slice(-range) : dates;
+      drawChart(document.getElementById("race-power"), series, shown, (r) => r.power, (r) => formatPower(r.power), (v) => formatPower(v), 100000);
+      drawChart(document.getElementById("race-level"), series, shown, progress, (r) => `Lv.${r.level} (${r.exp.toFixed(2)}%)`, (v) => String(v), 1);
+    };
+    const buttons = [["최근 7일", 7], ["전체", 0]].map(([text, days]) => {
+      const button = el(document.getElementById("race-range"), "button", text);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        range = days;
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        draw();
+      });
+      button.setAttribute("aria-pressed", String(days === range));
+      return button;
+    });
+    document.getElementById("race").hidden = false;
+    document.getElementById("race-link").hidden = false;
+    drawRace = draw;
+    draw();
+  }
+  window.addEventListener("resize", () => drawRace());
+
   fetch("status.json", { cache: "no-store" })
     .then((response) => (response.ok ? response.json() : {}))
     .then((all) => {
       const cards = CHARACTERS.filter((c) => all[c.name]).map((c) => card(c, all[c.name]));
       document.getElementById("cards").append(...cards);
       document.getElementById("status").hidden = cards.length === 0;
+      renderRace(all);
     })
     .catch(() => {});
 
@@ -389,6 +608,7 @@
   function showTab(id) {
     panels.forEach((panel) => { panel.hidden = panel.dataset.tab !== id; });
     tabButtons.forEach((button) => button.setAttribute("aria-selected", String(button.dataset.tab === id)));
+    drawRace();
   }
   function openFromHash() {
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
