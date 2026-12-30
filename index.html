@@ -290,7 +290,7 @@
       <h3>레벨</h3>
       <div class="chart" id="race-level"></div>
       <details><summary>날짜별 숫자 보기</summary><div id="race-table"></div></details>
-      <p class="note">날짜마다 그날 마지막 값이고, 오늘은 마지막 조회 값입니다. 사냥용 세팅으로 끝낸 날은 전투력이 낮게 나옵니다. "레벨업"은 다음 레벨까지 남은 날을 최근 3일 속도로 어림한 값입니다. Data based on NEXON Open API</p>
+      <p class="note">날짜마다 그날 마지막 값이고, 오늘은 마지막 조회 값입니다. 사냥용 세팅으로 끝낸 날은 전투력이 낮게 나옵니다. "레벨업"은 다음 레벨까지 남은 날을 지금 레벨에서의 최근 속도(최대 3일)로 어림한 값이고, 기록이 하루가 안 되면 -로 나옵니다. Data based on NEXON Open API</p>
     </div>
   </section>
 
@@ -1066,15 +1066,16 @@
     const wednesday = shiftDate(today, -((new Date(today).getUTCDay() + 3) % 7) - 1);
     return rows.find((row) => row.date === wednesday);
   }
+  // 한 번에 2레벨씩 오르는 구간이 있어, 지금 레벨 안에서 오른 경험치만으로 속도를 잰다
   function daysToLevel(rows) {
     const now = rows[rows.length - 1];
-    const past = rows.slice(0, -1);
-    const base = past.filter((row) => row.date <= shiftDate(now.date, -3)).pop() || past[0];
+    const same = rows.slice(0, -1).filter((row) => row.level === now.level);
+    const base = same.filter((row) => row.date <= shiftDate(now.date, -3)).pop() || same[0];
     if (!base) return null;
     // 지난 날짜의 값은 그날이 끝날 때의 값이다
     const days = (Date.parse(now.time) - Date.parse(`${shiftDate(base.date, 1)}T00:00+09:00`)) / DAY_MS;
-    const speed = (progress(now) - progress(base)) / days;
-    return days >= 1 && speed > 0 ? Math.ceil((1 - now.exp / 100) / speed) : null;
+    const speed = (now.exp - base.exp) / days;
+    return days >= 1 && speed > 0 ? Math.ceil((100 - now.exp) / speed) : null;
   }
   function makeTable(parent, head, rows) {
     const table = el(el(parent, "div", "", "table-wrap"), "table");
