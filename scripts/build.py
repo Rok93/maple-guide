@@ -155,8 +155,8 @@ def build():
     tiers = load_json("tiers.json")
 
     for character in characters:
-        if not character.get("label") or not character.get("name"):
-            fail("data/characters.json: 각 항목에 label 과 name 이 필요합니다")
+        if not all(character.get(key) for key in ("label", "name", "stat", "attack")):
+            fail("data/characters.json: 각 항목에 label, name, stat, attack 이 필요합니다")
     for entry in sites.get("character", []):
         if "{name}" not in entry.get("url", ""):
             fail(f"data/sites.json: character 링크에 {{name}} 이 없습니다 -> {entry.get('title')}")

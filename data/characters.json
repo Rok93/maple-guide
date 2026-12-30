@@ -1,4 +1,4 @@
 [
-  { "label": "늙은El(히어로)", "name": "늙은El" },
-  { "label": "늙은Ei(루미너스)", "name": "늙은EI" }
+  { "label": "늙은El(히어로)", "name": "늙은El", "stat": "STR", "attack": "공격력" },
+  { "label": "늙은Ei(루미너스)", "name": "늙은EI", "stat": "INT", "attack": "마력" }
 ]

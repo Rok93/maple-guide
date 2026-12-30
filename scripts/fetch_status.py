@@ -9,11 +9,14 @@ GitHub Actions(.github/workflows/deploy.yml)가 실행한다. 토큰은 레포 S
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from gear_check import evaluate
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://open.api.nexon.com/maplestory/v1"
@@ -25,14 +28,14 @@ def warn(message):
 
 
 def call(path, key, **params):
+    time.sleep(0.25)  # 개발용 토큰은 초당 5건까지
     request = urllib.request.Request(
         f"{API}{path}?{urllib.parse.urlencode(params)}", headers={"x-nxopen-api-key": key})
     with urllib.request.urlopen(request, timeout=15) as response:
         return json.load(response)
 
 
-def fetch_character(name, key):
-    ocid = call("/id", key, character_name=name)["ocid"]
+def fetch_status(ocid, key):
     basic = call("/character/basic", key, ocid=ocid)
     stats = call("/character/stat", key, ocid=ocid)["final_stat"]
     power = next(s["stat_value"] for s in stats if s["stat_name"] == "전투력")
@@ -42,6 +45,25 @@ def fetch_character(name, key):
         "power": int(power),
         "time": datetime.now(KST).isoformat(timespec="minutes"),
     }
+
+
+def fetch_gear(ocid, key, character):
+    equipment = call("/character/item-equipment", key, ocid=ocid)["item_equipment"]
+    sets = call("/character/set-effect", key, ocid=ocid)["set_effect"]
+    if not equipment:
+        raise ValueError("장비 목록이 비어 있음")
+    return evaluate(equipment, sets, character["stat"], character["attack"])
+
+
+def attempt(label, fetch):
+    """실패하면 경고만 남기고 None. 하나가 실패해도 나머지는 계속한다."""
+    try:
+        return fetch()
+    except urllib.error.HTTPError as error:
+        warn(f"{label} 조회 실패: HTTP {error.code}")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, StopIteration) as error:
+        warn(f"{label} 조회 실패: {type(error).__name__}")
+    return None
 
 
 def load_previous(site_url):
@@ -57,24 +79,26 @@ def main():
     if len(sys.argv) != 2:
         sys.exit("사용법: fetch_status.py <저장할 경로>")
     key = os.environ.get("NEXON_API_KEY", "").strip()
-    names = [c["name"] for c in json.loads((ROOT / "data/characters.json").read_text(encoding="utf-8"))]
+    characters = json.loads((ROOT / "data/characters.json").read_text(encoding="utf-8"))
     site_url = json.loads((ROOT / "data/site.json").read_text(encoding="utf-8"))["url"]
     previous = load_previous(site_url)
 
     if not key:
         warn("NEXON_API_KEY 가 없어 조회를 건너뜁니다")
     result = {}
-    for name in names:
-        if key:
-            try:
-                result[name] = fetch_character(name, key)
-                continue
-            except urllib.error.HTTPError as error:
-                warn(f"{name} 조회 실패: HTTP {error.code}")
-            except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:
-                warn(f"{name} 조회 실패: {type(error).__name__}")
-        if name in previous:
-            result[name] = previous[name]
+    for character in characters:
+        name = character["name"]
+        old = previous.get(name) or {}
+        status, gear = None, None
+        ocid = attempt(name, lambda: call("/id", key, character_name=name)["ocid"]) if key else None
+        if ocid:
+            status = attempt(f"{name} 현황", lambda: fetch_status(ocid, key))
+            gear = attempt(f"{name} 장비", lambda: fetch_gear(ocid, key, character))
+        # 새 값이 없으면 지금 배포된 값을 쓴다
+        status = status or {k: v for k, v in old.items() if k != "gear"}
+        gear = gear or old.get("gear")
+        if status:
+            result[name] = {**status, "gear": gear} if gear else status
 
     text = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if key and key in text:

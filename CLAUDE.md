@@ -9,12 +9,13 @@
 |---|---|
 | `content/*.md` | 공략 본문. 파일 하나가 페이지의 창(섹션) 하나. 파일명 앞 숫자가 표시 순서 |
 | `data/site.json` | 제목, 부제, 기준일(`updated`), 배포 주소 |
-| `data/characters.json` | 캐릭터 목록. `label`은 화면 표시, `name`은 사이트 조회에 쓰는 실제 닉네임 |
+| `data/characters.json` | 캐릭터 목록. `label`은 화면 표시, `name`은 사이트 조회에 쓰는 실제 닉네임, `stat`·`attack`은 템 세팅 진단에 쓰는 주스탯과 공격력/마력 |
 | `data/sites.json` | 링크. `character`는 `{name}` 자리에 닉네임이 들어가는 링크, `general`은 고정 링크 |
 | `data/tiers.json` | 현황 카드의 "도전 권장 전투력". `content/15-tier.md` 표의 초보 기준과 같아야 한다 |
 | `templates/page.html` | 디자인(CSS)과 페이지 뼈대. 디자인은 여기서만 고친다 |
 | `scripts/build.py` | 위 셋을 합쳐 `index.html` 생성. 외부 라이브러리 없음 |
-| `scripts/fetch_status.py` | 넥슨 오픈 API로 레벨·경험치·전투력을 받아 `status.json` 생성. GitHub Actions에서만 실행한다 |
+| `scripts/fetch_status.py` | 넥슨 오픈 API로 레벨·경험치·전투력·장비를 받아 `status.json` 생성. GitHub Actions에서만 실행한다 |
+| `scripts/gear_check.py` | 낀 장비를 목표와 비교하는 규칙. 목표는 `content/35-gear.md` 표와 같아야 한다 |
 | `.github/workflows/deploy.yml` | push 때와 1시간마다 `index.html`과 `status.json`을 배포 |
 | `index.html` | 생성 결과물. **직접 고치지 않는다** |
 
