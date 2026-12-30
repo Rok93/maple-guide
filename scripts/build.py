@@ -24,6 +24,7 @@ TEMPLATE = ROOT / "templates" / "page.html"
 OUTPUT = ROOT / "index.html"
 
 REQUIRED_KEYS = ("id", "title", "nav")
+BOSS_TABLE_HEAD = "| 보스 | 전투력 컷 | 메린이 컷 |"
 
 
 def fail(message):
@@ -143,6 +144,37 @@ def load_json(name):
         fail(f"data/{name}: {error}")
 
 
+def parse_power(text, name):
+    """'1,900만', '1억 5,000만', '1.5억' -> 숫자. '없음' -> None"""
+    if text == "없음":
+        return None
+    match = re.fullmatch(r"(?:([\d.]+)억)?\s*(?:([\d,]+)만)?", text)
+    if not text or not match:
+        fail(f"{name}: 전투력을 읽을 수 없습니다 -> {text}")
+    eok, man = match.groups()
+    return round(float(eok or 0) * 10**8) + int((man or "0").replace(",", "")) * 10**4
+
+
+def load_bosses():
+    """본문의 보스 전투력 컷 표를 그대로 읽는다. 숫자를 두 곳에 적지 않기 위해서다."""
+    path = CONTENT_DIR / "20-weekly.md"
+    lines = path.read_text(encoding="utf-8").split("\n")
+    try:
+        start = lines.index(BOSS_TABLE_HEAD) + 2
+    except ValueError:
+        fail(f"{path.name}: '{BOSS_TABLE_HEAD}' 표가 없습니다")
+    bosses = []
+    for line in lines[start:]:
+        if not line.startswith("|"):
+            break
+        names, cut, beginner = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        cut, beginner = parse_power(cut, path.name), parse_power(beginner, path.name)
+        if not cut:
+            fail(f"{path.name}: 전투력 컷이 없습니다 -> {names}")
+        bosses += [{"name": n.strip(), "cut": cut, "beginner": beginner or cut} for n in names.split(",")]
+    return sorted(bosses, key=lambda b: (b["beginner"], b["cut"]))
+
+
 def js_literal(value):
     # </script> 로 스크립트가 끊기지 않게 한다
     return json.dumps(value, ensure_ascii=False, indent=2).replace("</", "<\\/")
@@ -168,7 +200,7 @@ def build():
     if not tabs or not all(t.get("id") and t.get("label") for t in tabs):
         fail("data/site.json: tabs 에 id 와 label 을 가진 항목이 하나 이상 필요합니다")
     tab_ids = [t["id"] for t in tabs]
-    seen = {"sites", "status", "race"} | {f"tab-{tab_id}" for tab_id in tab_ids}
+    seen = {"sites", "status", "race", "bosses"} | {f"tab-{tab_id}" for tab_id in tab_ids}
     navs = {tab_id: [] for tab_id in tab_ids}
     sections = {tab_id: [] for tab_id in tab_ids}
     for path in files:
@@ -215,6 +247,7 @@ def build():
         "sections": "\n\n".join(sections[tab_ids[0]]),
         "characters_json": js_literal(characters),
         "tiers_json": js_literal(tiers),
+        "bosses_json": js_literal(load_bosses()),
         "character_sites_json": js_literal(sites.get("character", [])),
     }
     page = TEMPLATE.read_text(encoding="utf-8")

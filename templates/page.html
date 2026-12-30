@@ -208,7 +208,9 @@
     background: var(--panel); border: 2px solid var(--frame); border-radius: 10px; line-height: 1.5;
   }
   .race details { margin-top: 12px; }
-  #race-week th, #race-week td { padding: 8px 6px; }
+  #race-week th, #race-week td, #bosses th, #bosses td { padding: 8px 6px; }
+  #bosses details { margin: 10px 0; }
+  #bosses summary { cursor: pointer; font-weight: 700; color: var(--link); }
   .race summary { cursor: pointer; font-weight: 700; color: var(--link); }
 
   /* 표 */
@@ -253,6 +255,7 @@
 
   <div class="panel" id="tab-{{first_tab}}" data-tab="{{first_tab}}" role="tabpanel">
   <nav>
+    <a href="#bosses" id="bosses-link" hidden>잡을 수 있는 보스</a>
     <a href="#race" id="race-link" hidden>성장 레이스</a>
     <a href="#sites">내 캐릭터 조회</a>
 {{nav}}
@@ -266,18 +269,27 @@
     </div>
   </section>
 
+  <section id="bosses" hidden>
+    <h2>지금 잡을 수 있는 보스</h2>
+    <div class="body">
+      <div id="boss-table"></div>
+      <details id="boss-done"><summary></summary></details>
+      <p class="note">✅ 처음 잡는 사람 기준을 넘음, 🟡 패턴을 아는 사람 기준만 넘음(연습 필요), ❌ 아직 부족. 숫자는 <b>처음 잡는 사람 기준까지 남은 전투력</b>입니다. 전투력은 최근 30일 최고값이고, 기준은 "주간 보스"의 보스 전투력 컷 표입니다. 혼자 잡을 때의 어림값이라 직업과 컨트롤에 따라 다릅니다. Data based on NEXON Open API</p>
+    </div>
+  </section>
+
   <section id="race" class="race" hidden>
     <h2>성장 레이스</h2>
     <div class="body">
       <div id="race-week"></div>
       <div class="range" id="race-range"></div>
       <div class="legend" id="race-legend"></div>
-      <h3>전투력</h3>
+      <h3>최고 전투력</h3>
       <div class="chart" id="race-power"></div>
       <h3>레벨</h3>
       <div class="chart" id="race-level"></div>
       <details><summary>날짜별 숫자 보기</summary><div id="race-table"></div></details>
-      <p class="note">날짜마다 그날 마지막 값이고, 오늘은 마지막 조회 값입니다. 사냥용 세팅으로 끝낸 날은 전투력이 낮게 나옵니다. "레벨업"은 다음 레벨까지 남은 날을 지금 레벨에서의 최근 속도(최대 3일)로 어림한 값이고, 기록이 하루가 안 되면 -로 나옵니다. Data based on NEXON Open API</p>
+      <p class="note">날짜마다 그날 마지막 값이고, 오늘은 마지막 조회 값입니다. 전투력은 그날까지의 최고값이라 사냥용 세팅으로 끝내도 떨어지지 않습니다. "레벨업"은 다음 레벨까지 남은 날을 지금 레벨에서의 최근 속도(최대 3일)로 어림한 값이고, 기록이 하루가 안 되면 -로 나옵니다. Data based on NEXON Open API</p>
     </div>
   </section>
 
@@ -311,6 +323,7 @@
   const CHARACTERS = {{characters_json}};
   const SITES = {{character_sites_json}};
   const TIERS = {{tiers_json}};
+  const BOSSES = {{bosses_json}};  // content/20-weekly.md 의 보스 전투력 컷 표
 
   const buildUrl = (template, name) => template.replace("{name}", encodeURIComponent(name));
 
@@ -405,7 +418,10 @@
 
   function raceRows(status) {
     const today = { ...status, date: status.time.slice(0, 10) };
-    return [...(status.history || []).filter((row) => row.date < today.date), today];
+    // 사냥용 세팅으로 끝낸 날에 떨어져 보이지 않게, 전투력은 그날까지의 최고값을 쓴다
+    let peak = 0;
+    return [...(status.history || []).filter((row) => row.date < today.date), today]
+      .map((row) => ({ ...row, power: (peak = Math.max(peak, row.power)) }));
   }
   // 이번 주는 목요일 0시부터라, 지난 수요일의 마지막 값과 비교한다
   function weekBase(rows) {
@@ -512,6 +528,27 @@
       if (move) { event.preventDefault(); show(current + move); }
     });
   }
+  function renderBosses(all) {
+    const people = CHARACTERS.filter((c) => all[c.name]).map((c) => {
+      const status = all[c.name];
+      return { label: c.label, power: Math.max(status.power, ...(status.history || []).map((row) => row.power)) };
+    });
+    if (!people.length) return;
+    const cell = (boss, power) => (power >= boss.beginner ? "✅"
+      : `${power >= boss.cut ? "🟡" : "❌"} ${formatPower(boss.beginner - power)}`);
+    const toRow = (boss) => [boss.name, ...people.map((p) => cell(boss, p.power))];
+    const cleared = (boss) => people.every((p) => p.power >= boss.beginner);
+    const head = ["보스", ...people.map((p) => p.label)];
+    const todo = BOSSES.filter((b) => !cleared(b)), done = BOSSES.filter(cleared);
+    if (todo.length) makeTable(document.getElementById("boss-table"), head, todo.map(toRow));
+    const details = document.getElementById("boss-done");
+    details.hidden = !done.length;
+    details.firstElementChild.textContent = `모두 기준을 넘은 보스 ${done.length}마리 보기`;
+    if (done.length) makeTable(details, head, done.map(toRow));
+    document.getElementById("bosses").hidden = false;
+    document.getElementById("bosses-link").hidden = false;
+  }
+
   // 숨은 탭에서는 폭이 0이라 못 그린다. 그래서 탭을 열 때와 창 크기가 바뀔 때도 부른다
   let drawRace = () => {};
   function renderRace(all) {
@@ -578,6 +615,7 @@
       const cards = CHARACTERS.filter((c) => all[c.name]).map((c) => card(c, all[c.name]));
       document.getElementById("cards").append(...cards);
       document.getElementById("status").hidden = cards.length === 0;
+      renderBosses(all);
       renderRace(all);
     })
     .catch(() => {});

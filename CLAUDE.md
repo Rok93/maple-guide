@@ -12,6 +12,7 @@
 | `data/characters.json` | 캐릭터 목록. `label`은 화면 표시, `name`은 사이트 조회에 쓰는 실제 닉네임, `stat`·`attack`은 템 세팅 진단에 쓰는 주스탯과 공격력/마력 |
 | `data/sites.json` | 링크. `character`는 `{name}` 자리에 닉네임이 들어가는 링크, `general`은 고정 링크 |
 | `data/tiers.json` | 현황 카드의 "도전 권장 전투력". `content/15-tier.md` 표의 초보 기준과 같아야 한다 |
+| `content/20-weekly.md`의 보스 전투력 컷 표 | "지금 잡을 수 있는 보스" 판정에도 쓴다. 표 제목줄과 `1,900만` 형식을 유지한다 |
 | `templates/page.html` | 디자인(CSS)과 페이지 뼈대. 디자인은 여기서만 고친다 |
 | `scripts/build.py` | 위 셋을 합쳐 `index.html` 생성. 외부 라이브러리 없음 |
 | `scripts/fetch_status.py` | 넥슨 오픈 API로 레벨·경험치·전투력·장비를 받아 `status.json` 생성. 날짜별 기록(`history`, 최근 30일)은 빠진 날을 스스로 채운다. GitHub Actions에서만 실행한다 |
