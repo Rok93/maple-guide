@@ -11,7 +11,7 @@
 | `data/site.json` | 제목, 부제, 기준일(`updated`), 배포 주소 |
 | `data/characters.json` | 캐릭터 목록. `label`은 화면 표시, `name`은 사이트 조회에 쓰는 실제 닉네임 |
 | `data/sites.json` | 링크. `character`는 `{name}` 자리에 닉네임이 들어가는 링크, `general`은 고정 링크 |
-| `data/tiers.json` | 현황 카드의 "다음 등급" 계산용 전투력. `content/15-tier.md` 표의 초보 기준과 같아야 한다 |
+| `data/tiers.json` | 현황 카드의 "도전 권장 전투력". `content/15-tier.md` 표의 초보 기준과 같아야 한다 |
 | `templates/page.html` | 디자인(CSS)과 페이지 뼈대. 디자인은 여기서만 고친다 |
 | `scripts/build.py` | 위 셋을 합쳐 `index.html` 생성. 외부 라이브러리 없음 |
 | `scripts/fetch_status.py` | 넥슨 오픈 API로 레벨·경험치·전투력을 받아 `status.json` 생성. GitHub Actions에서만 실행한다 |

@@ -233,7 +233,7 @@
     <h2>캐릭터 현황</h2>
     <div class="body">
       <div class="cards" id="cards"></div>
-      <p class="note">1시간마다 자동으로 갱신됩니다. 전투력은 마지막으로 저장된 장비 기준이라, 사냥용 세팅이면 낮게 나옵니다. 다음 등급은 등급 컷 표의 초보 기준 전투력만 본 어림값이고, 챌린저스 점수는 따로 채워야 합니다. Data based on NEXON Open API</p>
+      <p class="note">1시간마다 자동으로 갱신됩니다. 전투력은 마지막으로 저장된 장비 기준이라, 사냥용 세팅이면 낮게 나옵니다. 권장 전투력은 보스를 처음 잡는 사람 기준의 어림값이고, 등급은 챌린저스 점수로 정해집니다. Data based on NEXON Open API</p>
     </div>
   </section>
 
@@ -305,7 +305,7 @@
     const next = TIERS.find((t) => t.power > power);
     if (!next) return "모든 등급 컷을 넘었습니다";
     const names = TIERS.filter((t) => t.power === next.power).map((t) => t.name).join("·");
-    return `다음 등급 ${names}까지 ${formatPower(next.power - power)}`;
+    return `${names} 도전 권장 전투력 ${formatPower(next.power)} (${formatPower(next.power - power)} 남음)`;
   }
   function card(character, status) {
     const add = (parent, tag, text, className) => {
