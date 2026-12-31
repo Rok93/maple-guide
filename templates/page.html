@@ -265,7 +265,7 @@
     <h2>캐릭터 현황</h2>
     <div class="body">
       <div class="cards" id="cards"></div>
-      <p class="note">1시간마다 자동으로 갱신됩니다. 전투력은 마지막으로 저장된 장비 기준이라, 사냥용 세팅이면 낮게 나옵니다. 권장 전투력은 보스를 처음 잡는 사람 기준의 어림값이고, 등급은 챌린저스 점수로 정해집니다. 템 세팅은 지금 켜진 장비 프리셋을 아래 "템 세팅" 목표와 비교한 결과이고, 위에 있는 것부터 하면 됩니다. ✅ 권장 기준 통과, 🟡 최소 기준 통과, ❌ 아직. Data based on NEXON Open API</p>
+      <p class="note">하루에 몇 번 자동으로 갱신됩니다. 전투력은 마지막으로 저장된 장비 기준이라, 사냥용 세팅이면 낮게 나옵니다. 권장 전투력은 보스를 처음 잡는 사람 기준의 어림값이고, 등급은 챌린저스 점수로 정해집니다. 템 세팅은 지금 켜진 장비 프리셋을 아래 "템 세팅" 목표와 비교한 결과이고, 위에 있는 것부터 하면 됩니다. ✅ 권장 기준 통과, 🟡 최소 기준 통과, ❌ 아직. Data based on NEXON Open API</p>
     </div>
   </section>
 
@@ -352,7 +352,7 @@
     });
   }
 
-  // 캐릭터 현황. status.json 은 GitHub Actions 가 1시간마다 새로 올린다. 없으면 창을 숨긴 채 둔다
+  // 캐릭터 현황. status.json 은 GitHub Actions 가 하루에 몇 번 새로 올린다. 없으면 창을 숨긴 채 둔다
   function formatPower(value) {
     const man = Math.floor(value / 10000);
     const eok = Math.floor(man / 10000);

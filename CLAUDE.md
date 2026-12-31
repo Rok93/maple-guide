@@ -17,7 +17,7 @@
 | `scripts/build.py` | 위 셋을 합쳐 `index.html` 생성. 외부 라이브러리 없음 |
 | `scripts/fetch_status.py` | 넥슨 오픈 API로 레벨·경험치·전투력·장비를 받아 `status.json` 생성. 날짜별 기록(`history`, 최근 30일)은 빠진 날을 스스로 채운다. GitHub Actions에서만 실행한다 |
 | `scripts/gear_check.py` | 낀 장비를 목표와 비교하는 규칙. 목표는 `content/35-gear.md` 표와 같아야 한다 |
-| `.github/workflows/deploy.yml` | push 때와 1시간마다 `index.html`과 `status.json`을 배포 |
+| `.github/workflows/deploy.yml` | push 때와 매시 7분 예약(GitHub 사정으로 실제로는 5~7시간 간격)에 `index.html`과 `status.json`을 배포 |
 | `index.html` | 생성 결과물. **직접 고치지 않는다** |
 
 ## 명령
