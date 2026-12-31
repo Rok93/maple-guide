@@ -6,6 +6,7 @@
   "season_start": "2026-12-17",
   "tabs": [
     { "id": "guide", "label": "육성 공략" },
-    { "id": "boss", "label": "보스 공략" }
+    { "id": "boss", "label": "보스 공략" },
+    { "id": "flame", "label": "검환불" }
   ]
 }
